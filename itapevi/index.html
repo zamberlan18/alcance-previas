@@ -12,6 +12,7 @@
 /* ===== PRÉVIA SEM SERVIDOR: CEP (ViaCEP), mapa e rota (OpenStreetMap/OSRM) direto do navegador ===== */
 (function(){
 const CFG={aberta:true,aviso:'',frete:{ativo:true,faixas:[{ate:2,valor:2},{ate:5,valor:5},{ate:8,valor:10}],max_km:8,gratis_acima:null,origem:null},mapa:null};
+const ORIGEM={lat:-23.542155,lng:-46.9445313}; // CEP 06694-380, Jardim São Carlos, Itapevi
 const ORIGEM_CEP='06694380';
 const _f=window.fetch.bind(window);
 const J=(o,st)=>Promise.resolve(new Response(JSON.stringify(o),{status:st||200,headers:{'Content-Type':'application/json'}}));
@@ -23,11 +24,17 @@ async function viacep(cep){cep=String(cep).replace(/\D/g,'');if(cep.length!==8)r
   try{const d=await (await _f('https://viacep.com.br/ws/'+cep+'/json/')).json();
     const r=d.erro?{erro:'CEP não encontrado'}:{cep,rua:d.logradouro||'',bairro:d.bairro||'',cidade:d.localidade||'',uf:d.uf||''};return cache['c'+cep]=r;}
   catch(e){return null;}}
+async function cepPonto(cep){cep=String(cep||'').replace(/\D/g,'');if(cep.length!==8)return null;if(cache['p'+cep]!==undefined)return cache['p'+cep];
+  try{const d=await (await _f('https://cep.awesomeapi.com.br/json/'+cep)).json();const lat=parseFloat(d.lat),lng=parseFloat(d.lng);
+    return cache['p'+cep]=isFinite(lat)&&isFinite(lng)?{lat,lng}:null;}catch(e){return null;}}
 async function geo(e){const base='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&';
   const q=o=>Object.entries(o).filter(([k,v])=>v).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
-  const tent=[{street:((e.numero||'')+' '+(e.rua||'')).trim(),city:e.cidade,state:e.uf},{street:e.rua,city:e.cidade,state:e.uf}];
-  if((e.cep||'').replace(/\D/g,'').length===8)tent.push({postalcode:(e.cep||'').replace(/\D/g,'').replace(/(\d{5})(\d{3})/,'$1-$2'),country:'Brasil'});
-  for(const t of tent){if(!t.street&&!t.postalcode)continue;try{const r=await osm(base+q(t));if(r&&r[0])return{lat:+r[0].lat,lng:+r[0].lon};}catch(err){}}
+  const cidade=[e.cidade,e.uf].filter(Boolean).join(', ');
+  // 1) rua + número; 2) texto livre; 3) ponto do CEP; 4) bairro
+  const tent=[{street:((e.numero||'')+' '+(e.rua||'')).trim(),city:e.cidade,state:e.uf},{q:[(e.rua||'')+(e.numero?' '+e.numero:''),cidade].filter(Boolean).join(', ')}];
+  for(const t of tent){if(!(t.street||t.q)||!e.rua)continue;try{const r=await osm(base+q(t));if(r&&r[0])return{lat:+r[0].lat,lng:+r[0].lon,preciso:true};}catch(err){}}
+  const pc=await cepPonto(e.cep);if(pc)return{...pc,preciso:false};
+  if(e.bairro){try{const r=await osm(base+q({q:e.bairro+', '+cidade}));if(r&&r[0])return{lat:+r[0].lat,lng:+r[0].lon,preciso:false};}catch(err){}}
   return null;}
 function linha(a,b){const R=6371,ra=x=>x*Math.PI/180,dla=ra(b.lat-a.lat),dlo=ra(b.lng-a.lng);
   const h=Math.sin(dla/2)**2+Math.cos(ra(a.lat))*Math.cos(ra(b.lat))*Math.sin(dlo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
@@ -35,7 +42,7 @@ async function rota(a,b){try{const d=await (await _f(`https://router.project-osr
   if(d.code==='Ok')return{km:d.routes[0].distance/1000,aprox:false};}catch(e){}
   return{km:linha(a,b)*1.3,aprox:true};}
 let origemP=null;
-function origem(){return origemP||(origemP=(async()=>{const c=await viacep(ORIGEM_CEP);if(!c||c.erro)return null;return geo({...c,numero:''});})());}
+function origem(){return origemP||(origemP=Promise.resolve(ORIGEM));}
 async function frete(corpo){const o=await origem();if(!o)return{ok:false,motivo:'origem'};
   let d=null,texto=null;
   if(corpo.lat!=null&&corpo.lng!=null){d={lat:+corpo.lat,lng:+corpo.lng};
@@ -46,7 +53,7 @@ async function frete(corpo){const o=await origem();if(!o)return{ok:false,motivo:
   const base={ok:true,lat:d.lat,lng:d.lng,texto,link,km};
   if(km>CFG.frete.max_km)return{...base,fora:true,max_km:CFG.frete.max_km};
   const f=CFG.frete.faixas.find(x=>km<=x.ate);if(!f)return{...base,fora:true,max_km:CFG.frete.max_km};
-  return{...base,fora:false,valor:f.valor,aprox:r.aprox,gratis_acima:null};}
+  return{...base,fora:false,valor:f.valor,aprox:r.aprox||d.preciso===false,gratis_acima:null};}
 window.fetch=function(u,o){const s=String(u);
   if(s.startsWith('/api/cep')){const cep=new URL(s,location.href).searchParams.get('cep');return viacep(cep).then(r=>J(r||{erro:'CEP inválido'},r?200:404));}
   if(s.startsWith('/api/frete')){let c={};try{c=JSON.parse(o&&o.body||'{}');}catch(e){}return frete(c).then(r=>J(r));}
@@ -960,7 +967,7 @@ function freteMostra(){const box=$('freteBox'),inf=$('freteInfo');calcGratis();
   const g=LCFG.frete.gratis_acima;
   if(FR.st==='calc')inf.innerHTML='⏳ Calculando a entrega…';
   else if(FR.st==='ok')inf.innerHTML=`${FR.texto?`📍 ${esc(FR.texto)}<br>`:''}🛵 Entrega: <b>${String(FR.km).replace('.',',')} km</b> — ${FR.valorFinal===0?'<span class="ok">GRÁTIS 🎉</span>':'<b>'+fmt(FR.valorFinal)+'</b>'}`+
-    (FR.valorFinal>0&&g?`<small>Frete grátis em pedidos acima de ${fmt(g)} (faltam ${fmt(g-total())}).</small>`:'')+(temMapa()?'<small>O alfinete está no lugar certo? Se não, arraste até a sua casa.</small>':'')+(FR.aprox?'<small>Distância aproximada.</small>':'');
+    (FR.valorFinal>0&&g?`<small>Frete grátis em pedidos acima de ${fmt(g)} (faltam ${fmt(g-total())}).</small>`:'')+(temMapa()?'<small>O alfinete está no lugar certo? Se não, arraste até a sua casa.</small>':'')+(FR.aprox?'<small>⚠️ Localização aproximada: confira o alfinete no mapa.</small>':'');
   else if(FR.st==='fora')inf.innerHTML=`<span class="ruim">😕 Ainda não entregamos nesse endereço</span><small>Entregamos até ${String(FR.max).replace('.',',')} km (o seu fica a ${String(FR.km).replace('.',',')} km). Você pode escolher "Vou retirar".</small>`;
   else if(FR.st==='combinar')inf.innerHTML='<b>Não encontramos esse endereço no mapa.</b><small>Sem problema: o frete será combinado no WhatsApp. Ou toque em 📍 GPS para usar sua localização.</small>';
   renderResumo();}
