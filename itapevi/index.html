@@ -32,8 +32,8 @@ async function geo(e){const base='https://nominatim.openstreetmap.org/search?for
   const cidade=[e.cidade,e.uf].filter(Boolean).join(', ');
   // 1) rua + número; 2) texto livre; 3) ponto do CEP; 4) bairro
   const tent=[{street:((e.numero||'')+' '+(e.rua||'')).trim(),city:e.cidade,state:e.uf},{q:[(e.rua||'')+(e.numero?' '+e.numero:''),cidade].filter(Boolean).join(', ')}];
-  for(const t of tent){if(!(t.street||t.q)||!e.rua)continue;try{const r=await osm(base+q(t));if(r&&r[0])return{lat:+r[0].lat,lng:+r[0].lon,preciso:true};}catch(err){}}
-  const pc=await cepPonto(e.cep);if(pc)return{...pc,preciso:false};
+  const pc=await cepPonto(e.cep);if(pc)return{...pc,preciso:true};  // ponto do CEP: rápido e já cai na rua certa
+  for(const t of tent.slice(1)){if(!t.q||!e.rua)continue;try{const r=await osm(base+q(t));if(r&&r[0])return{lat:+r[0].lat,lng:+r[0].lon,preciso:true};}catch(err){}}
   if(e.bairro){try{const r=await osm(base+q({q:e.bairro+', '+cidade}));if(r&&r[0])return{lat:+r[0].lat,lng:+r[0].lon,preciso:false};}catch(err){}}
   return null;}
 function linha(a,b){const R=6371,ra=x=>x*Math.PI/180,dla=ra(b.lat-a.lat),dlo=ra(b.lng-a.lng);
