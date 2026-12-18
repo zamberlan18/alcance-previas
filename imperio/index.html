@@ -15,6 +15,8 @@ const CFG={aberta:true,aviso:'',frete:{ativo:true,faixas:[{ate:2,valor:2},{ate:5
 const ORIGEM={lat:-23.542155,lng:-46.9445313}; // CEP 06694-380, Jardim São Carlos, Itapevi
 const ORIGEM_CEP='06694380';
 const _f=window.fetch.bind(window);
+const PG=k=>{try{return JSON.parse(localStorage.getItem('imp_prev_'+k)||'null');}catch(e){return null;}};
+const cfgAtual=()=>PG('cfg')||CFG;
 const J=(o,st)=>Promise.resolve(new Response(JSON.stringify(o),{status:st||200,headers:{'Content-Type':'application/json'}}));
 let ult=0;
 async function osm(url){const w=1100-(Date.now()-ult);if(w>0)await new Promise(r=>setTimeout(r,w));ult=Date.now();
@@ -42,7 +44,7 @@ async function rota(a,b){try{const d=await (await _f(`https://router.project-osr
   if(d.code==='Ok')return{km:d.routes[0].distance/1000,aprox:false};}catch(e){}
   return{km:linha(a,b)*1.3,aprox:true};}
 let origemP=null;
-function origem(){return origemP||(origemP=Promise.resolve(ORIGEM));}
+function origem(){const o=cfgAtual().frete.origem;return Promise.resolve(o&&o.lat!=null?o:ORIGEM);}
 async function frete(corpo){const o=await origem();if(!o)return{ok:false,motivo:'origem'};
   let d=null,texto=null;
   if(corpo.lat!=null&&corpo.lng!=null){d={lat:+corpo.lat,lng:+corpo.lng};
@@ -51,14 +53,14 @@ async function frete(corpo){const o=await origem();if(!o)return{ok:false,motivo:
   else{const g=await geo(corpo);if(!g)return{ok:false,motivo:'endereco'};d=g;}
   const r=await rota(o,d),km=Math.round(r.km*10)/10,link=`https://www.google.com/maps/search/?api=1&query=${d.lat.toFixed(6)},${d.lng.toFixed(6)}`;
   const base={ok:true,lat:d.lat,lng:d.lng,texto,link,km};
-  if(km>CFG.frete.max_km)return{...base,fora:true,max_km:CFG.frete.max_km};
-  const f=CFG.frete.faixas.find(x=>km<=x.ate);if(!f)return{...base,fora:true,max_km:CFG.frete.max_km};
-  return{...base,fora:false,valor:f.valor,aprox:r.aprox||d.preciso===false,gratis_acima:null};}
+  const FC=cfgAtual().frete;if(km>FC.max_km)return{...base,fora:true,max_km:FC.max_km};
+  const f=FC.faixas.find(x=>km<=x.ate);if(!f)return{...base,fora:true,max_km:FC.max_km};
+  return{...base,fora:false,valor:f.valor,aprox:r.aprox||d.preciso===false,gratis_acima:FC.gratis_acima||null};}
 window.fetch=function(u,o){const s=String(u);
   if(s.startsWith('/api/cep')){const cep=new URL(s,location.href).searchParams.get('cep');return viacep(cep).then(r=>J(r||{erro:'CEP inválido'},r?200:404));}
   if(s.startsWith('/api/frete')){let c={};try{c=JSON.parse(o&&o.body||'{}');}catch(e){}return frete(c).then(r=>J(r));}
-  if(s.startsWith('/api/loja'))return J(CFG);
-  if(s.startsWith('/api/cardapio'))return J({},404);
+  if(s.startsWith('/api/loja'))return J(cfgAtual());
+  if(s.startsWith('/api/cardapio')){const c=PG('cat');return c?J(c):J({},404);}
   return _f(u,o);};
 try{const sb=navigator.sendBeacon&&navigator.sendBeacon.bind(navigator);navigator.sendBeacon=(u,d)=>String(u).includes('/api/')?true:sb(u,d);}catch(e){}
 try{localStorage.removeItem('mz_loja');localStorage.removeItem('mz_cat');}catch(e){}
@@ -980,7 +982,7 @@ function aplicaCardapio(lista){
   lista.forEach(x=>{if(!x||!x.id||!x.nome||x.oculto||!(x.preco>0))return;
     const promo=x.promo>0&&x.promo<x.preco?x.promo:null;
     novos.push({id:String(x.id),cat:String(x.cat||''),nome:String(x.nome),desc:String(x.desc||''),preco:promo||x.preco,precoDe:promo?x.preco:null,
-      esgotado:!!x.esgotado,modelo:x.modelo&&BASE3D.has(x.modelo)?x.modelo:null,foto:typeof x.foto==='string'&&/^\/api\/foto\/[a-f0-9]{16}\.jpg$/.test(x.foto)?x.foto:null});});
+      esgotado:!!x.esgotado,modelo:x.modelo&&BASE3D.has(x.modelo)?x.modelo:null,foto:typeof x.foto==='string'&&(/^\/api\/foto\/[a-f0-9]{16}\.jpg$/.test(x.foto)||x.foto.startsWith('data:image/'))?x.foto:null});});
   if(!novos.length)return false;
   SABORES.length=0;novos.forEach(n=>SABORES.push(n));
   maxPreco=Math.max(...SABORES.map(s=>s.preco));
