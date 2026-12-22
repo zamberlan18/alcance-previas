@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#3d2b22">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🍮%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%233d2b22%22/%3E%3Ctext x=%2250%22 y=%2264%22 font-size=%2240%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Georgia%22%3ESD%3C/text%3E%3C/svg%3E">
 <title>Sua Doceria – Cardápio</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&family=Great+Vibes&display=swap" rel="stylesheet">
 <script>
@@ -335,7 +335,7 @@ model-viewer{width:100%;height:100%;background:transparent;--poster-color:transp
 
 /* ===== prévia neutra ===== */
 .topo{text-align:center;padding:34px 20px 22px;background:linear-gradient(180deg,#f3e9de,var(--cream))}
-.topo .marca{display:inline-flex;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;background:#fff;border:2px dashed #d9c6b3;font-size:34px;margin-bottom:10px}
+.topo .marca{font-family:'Playfair Display',serif;font-weight:700;color:var(--rose-d);display:inline-flex;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;background:#fff;border:2px dashed #d9c6b3;font-size:34px;margin-bottom:10px}
 .topo h1{font-family:'Playfair Display',serif;font-size:32px;color:var(--choc);margin:0}
 .topo p{margin:6px 0 0;color:var(--muted);font-size:14px}
 .topo .tag{display:inline-block;margin-top:12px;background:#fff;border:1px solid #e7d9ca;color:var(--rose-d);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;letter-spacing:.05em}
@@ -349,6 +349,8 @@ model-viewer{width:100%;height:100%;background:transparent;--poster-color:transp
 .sec .pc{display:inline-block;margin-top:6px;background:#fff;border:1.5px solid #e3d3c2;color:var(--rose-d);font-weight:800;font-size:13px;border-radius:999px;padding:4px 11px}
 .sec .pc.promo{background:#fff6e3;border-color:#f0d49b;color:#8a5a00}
 .ph .emo{font-size:44px;background:linear-gradient(135deg,#f4ebe1,#ead9c7)}
+.ph .emo svg,.cmini .emo svg{width:30px;height:30px;color:#b8a08a}
+.tabs button .e:empty,.sec h2 .e:empty{display:none}
 .ph .emo small{position:absolute;bottom:7px;left:0;right:0;font-size:10px;font-weight:700;color:#a08a76;letter-spacing:.03em}
 .ph .emo{position:relative}
 .cmini .emo{background:linear-gradient(135deg,#f4ebe1,#ead9c7)}
@@ -385,7 +387,7 @@ model-viewer{width:100%;height:100%;background:transparent;--poster-color:transp
 </svg>
 
 <div class="wrap">
-  <div class="topo"><div class="marca">🍮</div><h1>Sua Doceria</h1><p>Doces, docinhos e salgados feitos com carinho</p><span class="tag">CARDÁPIO ONLINE • PEÇA PELO WHATSAPP</span></div>
+  <div class="topo"><div class="marca">SD</div><h1>Sua Doceria</h1><p>Doces, docinhos e salgados feitos com carinho</p><span class="tag">CARDÁPIO ONLINE • PEÇA PELO WHATSAPP</span></div>
 
   <div class="how">
     <div><span class="n"><svg class="i"><use href="#i-cookie"/></svg></span><b>1. Escolha</b><small>doces e salgados</small></div>
@@ -482,7 +484,7 @@ model-viewer{width:100%;height:100%;background:transparent;--poster-color:transp
   <div class="field"><label>Como você quer receber?</label><div class="opts" id="fTipo"><button data-v="Entrega" class="on"><svg class="i"><use href="#i-moto"/></svg>Entrega</button><button data-v="Retirada"><svg class="i"><use href="#i-store"/></svg>Vou retirar</button></div></div>
   <div class="field" id="endWrap"><label>Endereço de entrega</label><input id="fEnd" autocomplete="street-address" placeholder="Rua, número e bairro"><div class="err" id="eEnd">Digite o endereço</div></div>
   <div id="cepWrap" style="display:none">
-    <div class="field"><label>CEP da entrega</label><div class="fr2"><input id="fCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"><button class="gps" id="gpsBtn" style="margin:0;height:auto">📍 GPS</button></div>
+    <div class="field"><label>CEP da entrega</label><div class="fr2"><input id="fCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"><button class="gps" id="gpsBtn" style="margin:0;height:auto">GPS</button></div>
       <div class="err" id="eCep">Digite um CEP válido</div><button class="lnkb" id="semCep">Não sei meu CEP</button></div>
     <div id="endCampos" style="display:none">
       <div class="field"><label>Rua</label><input id="fRua" autocomplete="address-line1"></div>
@@ -505,14 +507,14 @@ model-viewer{width:100%;height:100%;background:transparent;--poster-color:transp
 <div class="modal" id="sent"><div class="mbox">
   <div class="ic" style="background:#e6f6ec;color:var(--green)"><svg class="i"><use href="#i-check"/></svg></div>
   <h3>Enviou o pedido no WhatsApp?</h3>
-  <p>Se já tocou em enviar, é só aguardar a loja confirmar. 😋</p>
+  <p>Se já tocou em enviar, é só aguardar a loja confirmar. </p>
   <button class="b green" id="sentYes"><svg class="i"><use href="#i-check"/></svg>Sim, enviei</button>
   <button class="b soft" id="sentNo">Ainda não, voltar</button>
 </div></div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="demoBox" style="display:none;position:fixed;inset:0;z-index:90;background:rgba(43,29,26,.55);align-items:flex-end;justify-content:center">
   <div style="background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto">
-    <h3 style="margin:0 0 4px;font-size:18px">✅ Pedido pronto!</h3>
+    <h3 style="margin:0 0 4px;font-size:18px">Pedido pronto!</h3>
     <p style="margin:0 0 10px;color:#7d706b;font-size:13.5px">Esta é uma prévia. Na versão da loja, esta mensagem abre direto no WhatsApp dela:</p>
     <pre id="demoMsg" style="white-space:pre-wrap;font:14px/1.45 Inter,system-ui,sans-serif;background:#e7f7e3;border-radius:14px;padding:12px;margin:0"></pre>
     <button class="b green" id="demoOk" style="width:100%;margin-top:12px">Entendi</button>
@@ -523,19 +525,19 @@ model-viewer{width:100%;height:100%;background:transparent;--poster-color:transp
 /* =========================================================
    CONFIGURAÇÃO — edite aqui preços, sabores, combos e WhatsApp
    ========================================================= */
-const LOJA={nome:'Sua Doceria',saudacao:'',whatsapp:'',demo:true,emoji:'😋'}; // whatsapp: 55 + DDD + número
-const CATS=[{"id": "sobremesas", "nome": "Sobremesas", "curto": "Sobremesas", "emoji": "🍮", "prefixo": ""}, {"id": "palha", "nome": "Palha italiana", "curto": "Palha italiana", "emoji": "🍫", "prefixo": "Palha italiana de"}, {"id": "docinhos", "nome": "Docinhos", "curto": "Docinhos", "emoji": "🍬", "prefixo": "Docinho"}, {"id": "salgados", "nome": "Salgados", "curto": "Salgados", "emoji": "🥧", "prefixo": ""}];
+const LOJA={nome:'Sua Doceria',saudacao:'',whatsapp:'',demo:true,emoji:''}; // whatsapp: 55 + DDD + número
+const CATS=[{"id": "sobremesas", "nome": "Sobremesas", "curto": "Sobremesas", "emoji": "", "prefixo": ""}, {"id": "palha", "nome": "Palha italiana", "curto": "Palha italiana", "emoji": "", "prefixo": "Palha italiana de"}, {"id": "docinhos", "nome": "Docinhos", "curto": "Docinhos", "emoji": "", "prefixo": "Docinho"}, {"id": "salgados", "nome": "Salgados", "curto": "Salgados", "emoji": "", "prefixo": ""}];
 const SABORES=[
-  {"id": "pudim", "cat": "sobremesas", "nome": "Pudim 140 ml", "desc": "Pudim no potinho de 140 ml.", "preco": 8.0, "modelo": null, "emoji": "🍮"},
-  {"id": "brigadeiro-colher", "cat": "sobremesas", "nome": "Brigadeiro de colher", "desc": "Brigadeiro cremoso para comer de colher.", "preco": 8.0, "modelo": null, "emoji": "🍫"},
-  {"id": "brownie-bites", "cat": "sobremesas", "nome": "Brownie bites (6 un.)", "desc": "Caixinha com 6 mini brownies.", "preco": 8.0, "modelo": null, "emoji": "🟫"},
-  {"id": "palha-ninho", "cat": "palha", "nome": "Ninho", "desc": "Palha italiana de leite Ninho.", "preco": 5.0, "modelo": null, "emoji": "🥛"},
-  {"id": "palha-brigadeiro", "cat": "palha", "nome": "Brigadeiro", "desc": "Palha italiana de brigadeiro.", "preco": 5.0, "modelo": null, "emoji": "🍫"},
-  {"id": "doce-ninho", "cat": "docinhos", "nome": "Ninho", "desc": "Docinho de leite Ninho.", "preco": 3.0, "modelo": null, "emoji": "🍬"},
-  {"id": "doce-brigadeiro", "cat": "docinhos", "nome": "Brigadeiro", "desc": "Brigadeiro tradicional.", "preco": 3.0, "modelo": null, "emoji": "🍫"},
-  {"id": "doce-casadinho", "cat": "docinhos", "nome": "Casadinho", "desc": "Docinho casadinho (branco e preto).", "preco": 3.0, "modelo": null, "emoji": "🤍"},
-  {"id": "kibe-forno", "cat": "salgados", "nome": "Kibe de forno", "desc": "Kibe de forno.", "preco": 14.0, "modelo": null, "emoji": "🥙"},
-  {"id": "empadao-frango", "cat": "salgados", "nome": "Empadão de frango", "desc": "Empadão de frango.", "preco": 15.0, "modelo": null, "emoji": "🥧"}
+  {"id": "pudim", "cat": "sobremesas", "nome": "Pudim 140 ml", "desc": "Pudim no potinho de 140 ml.", "preco": 8.0, "modelo": null, "emoji": ""},
+  {"id": "brigadeiro-colher", "cat": "sobremesas", "nome": "Brigadeiro de colher", "desc": "Brigadeiro cremoso para comer de colher.", "preco": 8.0, "modelo": null, "emoji": ""},
+  {"id": "brownie-bites", "cat": "sobremesas", "nome": "Brownie bites (6 un.)", "desc": "Caixinha com 6 mini brownies.", "preco": 8.0, "modelo": null, "emoji": ""},
+  {"id": "palha-ninho", "cat": "palha", "nome": "Ninho", "desc": "Palha italiana de leite Ninho.", "preco": 5.0, "modelo": null, "emoji": ""},
+  {"id": "palha-brigadeiro", "cat": "palha", "nome": "Brigadeiro", "desc": "Palha italiana de brigadeiro.", "preco": 5.0, "modelo": null, "emoji": ""},
+  {"id": "doce-ninho", "cat": "docinhos", "nome": "Ninho", "desc": "Docinho de leite Ninho.", "preco": 3.0, "modelo": null, "emoji": ""},
+  {"id": "doce-brigadeiro", "cat": "docinhos", "nome": "Brigadeiro", "desc": "Brigadeiro tradicional.", "preco": 3.0, "modelo": null, "emoji": ""},
+  {"id": "doce-casadinho", "cat": "docinhos", "nome": "Casadinho", "desc": "Docinho casadinho (branco e preto).", "preco": 3.0, "modelo": null, "emoji": ""},
+  {"id": "kibe-forno", "cat": "salgados", "nome": "Kibe de forno", "desc": "Kibe de forno.", "preco": 14.0, "modelo": null, "emoji": ""},
+  {"id": "empadao-frango", "cat": "salgados", "nome": "Empadão de frango", "desc": "Empadão de frango.", "preco": 15.0, "modelo": null, "emoji": ""}
 ];
 // promoção por quantidade, só para a categoria abaixo (1 un. = preço normal)
 const COMBO_CAT='docinhos';
@@ -570,10 +572,10 @@ const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const isAndroid=/android/i.test(navigator.userAgent);
 let maxPreco=Math.max(...SABORES.map(s=>s.preco));
 const melhor=COMBOS.length?COMBOS.reduce((a,c)=>c.preco/c.qtd<a.preco/a.qtd?c:a):null;
-const CAT=id=>CATS.find(c=>c.id===id)||{id:'',nome:'Outros',curto:'Outros',emoji:LOJA.emoji||'🧁',prefixo:''};
+const CAT=id=>CATS.find(c=>c.id===id)||{id:'',nome:'Outros',curto:'Outros',emoji:LOJA.emoji||'',prefixo:''};
 const nomeC=s=>{const p=CAT(s.cat).prefixo;return p&&!s.nome.toLowerCase().startsWith(p.toLowerCase())?p+' '+s.nome:s.nome;};
 const FLORES=['flor_roxa','flor_azul'];
-const img=s=>s.modelo?`<img src="capa/${s.modelo}.jpg" alt="${s.nome}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:s.foto?`<img class="fprod" src="${s.foto}" alt="${s.nome}" loading="lazy">`:FOTOS[s.id]?`<img src="${FOTOS[s.id]}" alt="${s.nome}" loading="lazy">`:`<div class="emo">${s.emoji||CAT(s.cat).emoji}<small>foto em breve</small></div>`;
+const img=s=>s.modelo?`<img src="capa/${s.modelo}.jpg" alt="${s.nome}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:s.foto?`<img class="fprod" src="${s.foto}" alt="${s.nome}" loading="lazy">`:FOTOS[s.id]?`<img src="${FOTOS[s.id]}" alt="${s.nome}" loading="lazy">`:`<div class="emo">${ic('cam')}<small>foto em breve</small></div>`;
 const N=72,COLS=12,ROWS=6,VOLTA=10000; // 72 posições; uma volta a cada 10 s
 const spinUrl=s=>`giro/${s.modelo}.jpg`;
 function spinBg(s){return `background-image:url('capa/${s.modelo}.jpg');background-size:cover;background-position:center`;}
@@ -660,12 +662,12 @@ function renderList(){
   const doGrupo=c=>SABORES.filter(s=>c.id?s.cat===c.id:!CATS.some(x=>x.id===s.cat));
   $('tabs').innerHTML=usadas.map((c,i)=>`<button data-go="s-${c.id||'outros'}"${i?'':' class="on"'}><span class="e">${c.emoji}</span>${c.curto||c.nome}</button>`).join('');
   $('secoes').innerHTML=usadas.map((c,i)=>{const it=doGrupo(c),ps=[...new Set(it.map(s=>s.preco))];
-    return `<div class="sec" id="s-${c.id||'outros'}"><h2><span class="e">${c.emoji}</span>${c.nome}</h2>${c.id===COMBO_CAT&&COMBOS.length?`<span class="pc promo">🎁 1 por ${fmt(ps[0]||0)} · ${COMBOS.slice().sort((a,b)=>a.qtd-b.qtd).map(x=>x.qtd+' por '+fmt(x.preco)).join(' · ')}</span><div class="cnote" style="margin:8px 0 0;text-align:left">Pode misturar os sabores. O desconto entra sozinho no pedido.</div>`:ps.length===1&&it.length>1?`<span class="pc">${fmt(ps[0])} cada</span>`:''}</div>
+    return `<div class="sec" id="s-${c.id||'outros'}"><h2><span class="e">${c.emoji}</span>${c.nome}</h2>${c.id===COMBO_CAT&&COMBOS.length?`<span class="pc promo">1 por ${fmt(ps[0]||0)} · ${COMBOS.slice().sort((a,b)=>a.qtd-b.qtd).map(x=>x.qtd+' por '+fmt(x.preco)).join(' · ')}</span><div class="cnote" style="margin:8px 0 0;text-align:left">Pode misturar os sabores. O desconto entra sozinho no pedido.</div>`:ps.length===1&&it.length>1?`<span class="pc">${fmt(ps[0])} cada</span>`:''}</div>
     <div class="list">${it.map(card).join('')}</div>`;}).join('');
   $('listCombos')&&($('listCombos').innerHTML=COMBOS.map(c=>{
     const eco=c.qtd*maxPreco-c.preco;
     return `<div class="ctile ${c===melhor?'best':''}">
-      ${c===melhor?'<span class="flag">⭐ Melhor preço</span>':''}
+      ${c===melhor?'<span class="flag">Melhor preço</span>':''}
       <div class="q">${c.qtd}</div><div class="ql">cookies</div>
       <div class="cp">${fmt(c.preco)}</div><div class="cu">${fmt(c.preco/c.qtd)} cada</div>
       ${eco>0?`<span class="save">economize até ${fmt(eco)}</span>`:''}
@@ -710,7 +712,7 @@ function fly(id,fromEl){
 }
 function save(){try{localStorage.setItem('mz_cart',JSON.stringify(cart));}catch(e){}}
 function addLoose(id,q,fromEl){
-  if(q>0&&S(id)&&S(id).esgotado){toast('😢 Esse doce esgotou hoje');return;}
+  if(q>0&&S(id)&&S(id).esgotado){toast('Esse doce esgotou hoje');return;}
   TRK.t(q>0?'add':'remover',{s:id,q:Math.abs(q)});
   cart.loose[id]=(cart.loose[id]||0)+q;if(cart.loose[id]<=0)delete cart.loose[id];
   if(q>0){fly(id,fromEl);try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}
@@ -725,12 +727,12 @@ function upsell(){
   const p=pricing();if(!p.nc||p.k===0)return null;
   for(let T=p.nc+1;T<=p.nc+3;T++){const d=p.dp[T];if(!d)continue;
     const delta=d.cost-p.cTot,falta=T-p.nc,ck=falta>1?'docinhos':'docinho',lab=comboLabel(d.cnt);
-    if(delta<=0.009)return{T,txt:`Pelo mesmo valor você leva <b>mais ${falta} ${ck}</b> (${lab})!`,short:`💡 Pelo mesmo valor você leva mais ${falta} ${ck}`,btn:`Escolher mais ${falta} ${ck}`};
-    return{T,txt:`Com apenas mais <b>${fmt(delta)}</b> você leva <b>mais ${falta} ${ck}</b> e fecha <b>${T} docinhos por ${fmt(d.cost)}</b>.`,short:`💡 Com mais ${fmt(delta)} você leva mais ${falta} ${ck}`,btn:`Escolher mais ${falta} ${ck}`};
+    if(delta<=0.009)return{T,txt:`Pelo mesmo valor você leva <b>mais ${falta} ${ck}</b> (${lab})!`,short:`Pelo mesmo valor você leva mais ${falta} ${ck}`,btn:`Escolher mais ${falta} ${ck}`};
+    return{T,txt:`Com apenas mais <b>${fmt(delta)}</b> você leva <b>mais ${falta} ${ck}</b> e fecha <b>${T} docinhos por ${fmt(d.cost)}</b>.`,short:`Com mais ${fmt(delta)} você leva mais ${falta} ${ck}`,btn:`Escolher mais ${falta} ${ck}`};
   }
   return null;
 }
-function convertToCombo(){const u=upsell();if(u){TRK.t('sugestao_aceita',{q:count()});if($('cart').classList.contains('show'))closeSheet('cart');const el=$('s-'+COMBO_CAT);if(el)window.scrollTo({top:el.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});toast('Escolha o sabor do docinho 😋',2200);}}
+function convertToCombo(){const u=upsell();if(u){TRK.t('sugestao_aceita',{q:count()});if($('cart').classList.contains('show'))closeSheet('cart');const el=$('s-'+COMBO_CAT);if(el)window.scrollTo({top:el.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});toast('Escolha o sabor do docinho ',2200);}}
 
 /* ---------- barra e carrinho ---------- */
 function refreshBar(){
@@ -743,9 +745,9 @@ $('cbMain').onclick=()=>{renderCart();openSheet('cart');TRK.t('abrir_carrinho',{
 function priceBox(p){
   if(!p.nc||!Object.keys(p.combos).length)return '';
   let h='<div class="pbox"><h5>Promoção dos docinhos</h5>';
-  Object.entries(p.combos).sort((a,b)=>C(b[0]).qtd-C(a[0]).qtd).forEach(([id,q])=>{const c=C(id);h+=`<div class="prow"><span>🎁 ${q>1?q+'× ':''}${c.qtd} docinhos por ${fmt(c.preco)}</span><span>${fmt(c.preco*q)}</span></div>`;});
+  Object.entries(p.combos).sort((a,b)=>C(b[0]).qtd-C(a[0]).qtd).forEach(([id,q])=>{const c=C(id);h+=`<div class="prow"><span>${q>1?q+'× ':''}${c.qtd} docinhos por ${fmt(c.preco)}</span><span>${fmt(c.preco*q)}</span></div>`;});
   extrasGrouped(p.extras).forEach(({s,q})=>{h+=`<div class="prow"><span>${q}× ${nomeC(s)} (avulso)</span><span>${fmt(s.preco*q)}</span></div>`;});
-  if(p.save>0.009)h+=`<div class="prow eco"><span>🎉 Você economizou</span><span>${fmt(p.save)}</span></div>`;
+  if(p.save>0.009)h+=`<div class="prow eco"><span>Você economizou</span><span>${fmt(p.save)}</span></div>`;
   return h+'</div>';
 }
 function renderCart(){
@@ -754,7 +756,7 @@ function renderCart(){
     <div class="t"><b>${nomeC(s)}</b><span class="unit">${fmt(s.preco)} cada</span></div>
     <div class="step"><button data-cm="${id}" aria-label="Menos">${ic('minus')}</button><span>${q}</span><button data-cp="${id}" aria-label="Mais">${ic('plus')}</button></div></div>`;});
   $('cartLines').innerHTML=(h||'<div class="empty">Seu pedido está vazio.</div>')+priceBox(p);
-  const u=upsell();$('cartUp').innerHTML=u?`<div class="upsell">💡 ${u.txt}<button class="b dark" id="upBtn">${ic('gift')}${u.btn}</button></div>`:'';
+  const u=upsell();$('cartUp').innerHTML=u?`<div class="upsell">${u.txt}<button class="b dark" id="upBtn">${ic('gift')}${u.btn}</button></div>`:'';
   if(u)$('upBtn').onclick=convertToCombo;
   $('cartTotal').textContent=fmt(p.total);
   $('cartSub').textContent=`${p.n} ${p.n>1?'itens':'item'}`;
@@ -763,11 +765,11 @@ function renderCart(){
 $('cartLines').addEventListener('click',e=>{
   const m=e.target.closest('[data-cm]'),pl=e.target.closest('[data-cp]');
   if(m)addLoose(m.dataset.cm,-1);
-  if(pl&&S(pl.dataset.cp).esgotado){toast('😢 Esse doce esgotou hoje');return;}
+  if(pl&&S(pl.dataset.cp).esgotado){toast('Esse doce esgotou hoje');return;}
   if(pl){TRK.t('add',{s:pl.dataset.cp,q:1});cart.loose[pl.dataset.cp]++;refreshCard(pl.dataset.cp);refreshBar();renderCart();save();}
   if(count()===0)closeSheet('cart');
 });
-$('toCheckout').onclick=()=>{if(LCFG&&LCFG.aberta===false){toast('🔒 '+LCFG.aviso,3500);return;}mostraEndereco();renderResumo();openSheet('checkout');TRK.t('checkout',{q:count(),v:total()});};
+$('toCheckout').onclick=()=>{if(LCFG&&LCFG.aberta===false){toast(''+LCFG.aviso,3500);return;}mostraEndereco();renderResumo();openSheet('checkout');TRK.t('checkout',{q:count(),v:total()});};
 
 /* ---------- montar combo ---------- */
 let bS=null;
@@ -802,8 +804,8 @@ $('bAdd').onclick=()=>{
   if(complete)cart.loose={...itens};
   else Object.entries(itens).forEach(([id,q])=>cart.loose[id]=(cart.loose[id]||0)+q);
   save();SABORES.forEach(s=>refreshCard(s.id));refreshBar();
-  if(complete){renderCart();openSheet('cart');toast('🎁 Pedido atualizado com o preço de combo!');}
-  else{closeSheet('builder');toast(`🎁 ${target} cookies adicionados! O preço de combo já está aplicado.`,3000);}
+  if(complete){renderCart();openSheet('cart');toast('Pedido atualizado com o preço de combo!');}
+  else{closeSheet('builder');toast(`${target} cookies adicionados! O preço de combo já está aplicado.`,3000);}
 };
 
 /* ---------- finalizar e WhatsApp ---------- */
@@ -825,17 +827,17 @@ function linhas(){
 function renderResumo(){const fl=freteLinha();$('resumo').innerHTML=linhas().concat(fl?['',fl]:[]).map(l=>l.replace(/ /g,'&nbsp;')).join('<br>');$('coTotal').textContent=fmt(total()+freteValor());}
 function mensagem(){
   const fl=freteLinha();
-  let m=`Olá${LOJA.saudacao?', '+LOJA.saudacao:''}! ${LOJA.emoji||'🍪'} Quero fazer um pedido:\n\n${linhas().join('\n')}${fl?'\n'+fl:''}\n\n*Total: ${fmt(total()+freteValor())}*${tipo==='Entrega'&&usaCep()&&FR.st!=='ok'?' + frete':''}\n\n`;
+  let m=`Olá${LOJA.saudacao?', '+LOJA.saudacao:''}! ${LOJA.emoji||''} Quero fazer um pedido:\n\n${linhas().join('\n')}${fl?'\n'+fl:''}\n\n*Total: ${fmt(total()+freteValor())}*${tipo==='Entrega'&&usaCep()&&FR.st!=='ok'?' + frete':''}\n\n`;
   m+=`Nome: ${$('fNome').value.trim()}\n`;
   if(tipo!=='Entrega')m+=`Vou retirar no local\n`;
-  else if(usaCep()){m+=`Entrega: ${enderecoTexto()}\n`;if(FR.link)m+=`📍 Localização: ${FR.link}\n`;}
+  else if(usaCep()){m+=`Entrega: ${enderecoTexto()}\n`;if(FR.link)m+=`Localização: ${FR.link}\n`;}
   else m+=`Entrega: ${$('fEnd').value.trim()}\n`;
   m+=`Pagamento: ${pag}`;if(pag==='Dinheiro'&&$('fTroco').value.trim())m+=` (troco para R$ ${$('fTroco').value.trim()})`;m+='\n';
   if($('fObs').value.trim())m+=`Obs.: ${$('fObs').value.trim()}\n`;
   return m;
 }
 $('sendWA').onclick=()=>{
-  if(LCFG&&LCFG.aberta===false){toast('🔒 '+LCFG.aviso,3500);return;}
+  if(LCFG&&LCFG.aberta===false){toast(''+LCFG.aviso,3500);return;}
   const nome=$('fNome').value.trim(),end=usaCep()?enderecoTexto():$('fEnd').value.trim();
   const e1=!nome,e2=tipo==='Entrega'&&!usaCep()&&!end;
   $('eNome').classList.toggle('show',e1);$('eEnd').classList.toggle('show',e2);
@@ -851,7 +853,7 @@ $('sendWA').onclick=()=>{
 };
 
 $('sentYes').onclick=()=>{TRK.t('pedido_confirmado',{v:total()});sentPending=false;cart.loose={};save();$('sent').classList.remove('show');closeSheet('checkout');
-  renderList();refreshBar();renderCart();window.scrollTo({top:0,behavior:'smooth'});toast('😋 Obrigado pelo pedido!',3000);};
+  renderList();refreshBar();renderCart();window.scrollTo({top:0,behavior:'smooth'});toast('Obrigado pelo pedido!',3000);};
 $('sentNo').onclick=()=>{sentPending=false;$('sent').classList.remove('show');};
 /* ---------- detalhe com 3D ---------- */
 const mv=$('mv');let cur=null,view='mesa',qD=1;
@@ -974,7 +976,7 @@ TRK.t('visita');
 let LCFG=null;try{LCFG=JSON.parse(localStorage.getItem('mz_loja')||'null');}catch(e){}
 const FR={st:'',km:0,valor:0,valorFinal:0,link:'',lat:null,lng:null,seq:0,texto:''};
 const usaCep=()=>!!(LCFG&&LCFG.frete&&LCFG.frete.ativo);
-function aplicaLoja(){const f=$('fechada');if(LCFG&&LCFG.aberta===false){f.textContent='🔒 '+LCFG.aviso;f.classList.add('show');}else f.classList.remove('show');mostraEndereco();}
+function aplicaLoja(){const f=$('fechada');if(LCFG&&LCFG.aberta===false){f.textContent=''+LCFG.aviso;f.classList.add('show');}else f.classList.remove('show');mostraEndereco();}
 function buscaLoja(){fetch('/api/loja',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;LCFG=d;try{localStorage.setItem('mz_loja',JSON.stringify(d));}catch(e){}aplicaLoja();}).catch(()=>{});}
 function mostraEndereco(){const ent=tipo==='Entrega';$('endWrap').style.display=ent&&!usaCep()?'block':'none';$('cepWrap').style.display=ent&&usaCep()?'block':'none';}
 function enderecoTexto(){const r=$('fRua').value.trim(),n=$('fNum').value.trim(),c=$('fComp').value.trim(),b=$('fBairro').value.trim(),ci=$('fCidade').value.trim(),cep=$('fCep').value.trim();
@@ -989,20 +991,20 @@ function freteMostra(){const box=$('freteBox'),inf=$('freteInfo');calcGratis();
   if(!FR.st){box.classList.remove('show');renderResumo();return;}box.classList.add('show');
   const g=LCFG.frete.gratis_acima;
   if(FR.st==='calc')inf.innerHTML='⏳ Calculando a entrega…';
-  else if(FR.st==='ok')inf.innerHTML=`${FR.texto?`📍 ${esc(FR.texto)}<br>`:''}🛵 Entrega: <b>${String(FR.km).replace('.',',')} km</b> — ${FR.valorFinal===0?'<span class="ok">GRÁTIS 🎉</span>':'<b>'+fmt(FR.valorFinal)+'</b>'}`+
+  else if(FR.st==='ok')inf.innerHTML=`${FR.texto?`${esc(FR.texto)}<br>`:''}Entrega: <b>${String(FR.km).replace('.',',')} km</b> — ${FR.valorFinal===0?'<span class="ok">GRÁTIS </span>':'<b>'+fmt(FR.valorFinal)+'</b>'}`+
     (FR.valorFinal>0&&g?`<small>Frete grátis em pedidos acima de ${fmt(g)} (faltam ${fmt(g-total())}).</small>`:'')+(temMapa()?'<small>O alfinete está no lugar certo? Se não, arraste até a sua casa.</small>':'')+(FR.aprox?'<small>Distância aproximada.</small>':'');
-  else if(FR.st==='fora')inf.innerHTML=`<span class="ruim">😕 Ainda não entregamos nesse endereço</span><small>Entregamos até ${String(FR.max).replace('.',',')} km (o seu fica a ${String(FR.km).replace('.',',')} km). Você pode escolher "Vou retirar".</small>`;
-  else if(FR.st==='combinar')inf.innerHTML='<b>Não encontramos esse endereço no mapa.</b><small>Sem problema: o frete será combinado no WhatsApp. Ou toque em 📍 GPS para usar sua localização.</small>';
+  else if(FR.st==='fora')inf.innerHTML=`<span class="ruim">Ainda não entregamos nesse endereço</span><small>Entregamos até ${String(FR.max).replace('.',',')} km (o seu fica a ${String(FR.km).replace('.',',')} km). Você pode escolher "Vou retirar".</small>`;
+  else if(FR.st==='combinar')inf.innerHTML='<b>Não encontramos esse endereço no mapa.</b><small>Sem problema: o frete será combinado no WhatsApp. Ou toque em GPS para usar sua localização.</small>';
   renderResumo();}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function freteProblema(){
-  if(FR.gps&&FR.st&&FR.st!=='calc'){if(FR.st==='fora')return ()=>toast('😕 Fora da nossa área de entrega',3000);return null;}
+  if(FR.gps&&FR.st&&FR.st!=='calc'){if(FR.st==='fora')return ()=>toast('Fora da nossa área de entrega',3000);return null;}
   const cep=$('fCep').value.replace(/\D/g,'');
   if(cep.length!==8&&$('endCampos').style.display==='none'){$('eCep').classList.add('show');return ()=>$('fCep').focus();}
   if(!$('fRua').value.trim())return ()=>{$('endCampos').style.display='block';$('fRua').focus();};
   if(!$('fNum').value.trim()){$('eNum').classList.add('show');return ()=>$('fNum').focus();}
   if(FR.st==='calc')return ()=>toast('⏳ Calculando a entrega, só um instante…');
-  if(FR.st==='fora')return ()=>toast('😕 Fora da nossa área de entrega',3000);
+  if(FR.st==='fora')return ()=>toast('Fora da nossa área de entrega',3000);
   if(!FR.st){calculaFrete();return ()=>toast('⏳ Calculando a entrega…');}
   return null;}
 async function calculaFrete(ponto){const seq=++FR.seq;FR.st='calc';freteMostra();
