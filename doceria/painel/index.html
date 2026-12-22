@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3d2b22"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" type="image/png" href="icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Painel Doceria"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel – Sua Doceria</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--choc:#3d2b22;--choc2:#5a4234;--rose:#b5773f;--rose-l:#f3e4d3;--cream:#faf6f1;--card:#fff;--line:#eee3de;--ink:#2b1d1a;--muted:#7d706b;--soft:#a89a94;--good:#1e8a4c;--goodbg:#e6f6ec;--warn:#a86a00;--warnbg:#fff4dc}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;background:var(--cream);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px 40px}
+header{background:var(--choc);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 14px 70px}
+header .in{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+header small{color:#e8c9cf;font-weight:700;letter-spacing:.08em;font-size:11px;text-transform:uppercase}
+header h1{font-size:22px;margin-top:3px}
+header a{color:#e8c9cf;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.25);padding:7px 11px;border-radius:10px;white-space:nowrap}
+.bar{max-width:1100px;margin:-54px auto 0;padding:0 14px;position:relative;z-index:2}
+.filters{background:var(--card);border-radius:16px;padding:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 20px rgba(74,44,32,.1)}
+.filters button{border:0;background:transparent;font:700 13.5px inherit;font-family:inherit;color:var(--muted);padding:9px 12px;border-radius:11px;cursor:pointer}
+.filters button.on{background:var(--choc);color:#fff}
+.filters .sp{flex:1}
+.demo{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--muted);padding:0 6px;cursor:pointer;user-select:none}
+.demo input{width:18px;height:18px;accent-color:var(--rose)}
+.banner{margin-top:12px;background:var(--warnbg);color:#6b4500;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;display:none}
+.banner.show{display:block}
+.grid{display:grid;gap:12px;margin-top:12px}
+.grid>*{min-width:0}
+.kpis{grid-template-columns:repeat(2,1fr)}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.kpis{grid-template-columns:repeat(6,1fr)}}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 12px rgba(74,44,32,.06)}
+.kpi .l{font-size:12.5px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:clamp(20px,6vw,26px);font-weight:800;margin-top:6px;letter-spacing:-.02em;color:var(--choc);white-space:nowrap}
+@media(min-width:1000px){.kpi .v{font-size:21px}}
+.kpi .s{font-size:12px;color:var(--soft);margin-top:3px}
+.kpi.hero{background:var(--choc);color:#fff}
+.kpi.hero .l,.kpi.hero .s{color:#e8c9cf}.kpi.hero .v{color:#fff}
+h2{font-size:16px;margin-bottom:2px;color:var(--choc)}
+.sub{font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.4}
+.sec{margin-top:22px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+/* funil */
+.fun{display:flex;flex-direction:column;gap:9px}
+.fr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.fr .t{font-size:13.5px;font-weight:600}
+.fr .n{font-weight:800;font-size:14px;text-align:right}
+.fr .n small{color:var(--muted);font-weight:600;font-size:12px;margin-left:5px}
+.track{grid-column:1/3;height:12px;background:#f5eeea;border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--rose);border-radius:99px}
+.fr:last-child .track i{background:var(--good)}
+.drop{grid-column:1/3;font-size:11.5px;color:var(--soft);margin-top:-2px}
+/* gráficos */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gl{stroke:#f0e7e3;stroke-width:1}
+.chart .ax{fill:var(--muted);font-size:11px}
+.chart .bar-m{fill:var(--rose)}
+.chart .bar-m.alt{fill:var(--choc)}
+.chart .bar-m.top{fill:var(--choc)}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .hit:hover+.bar-m,.chart .bar-m.hov{opacity:.78}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transition:opacity .12s;max-width:240px}
+.tip.show{opacity:1}
+.tip b{font-weight:800}
+/* tabela de sabores */
+.seg{display:flex;gap:4px;background:#f5eeea;border-radius:12px;padding:3px;margin-bottom:12px;overflow-x:auto}
+.seg button{border:0;background:transparent;font:700 12.5px inherit;font-family:inherit;color:var(--muted);padding:7px 10px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--choc);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.rank{display:flex;flex-direction:column;gap:10px}
+.rk{display:grid;grid-template-columns:22px 1fr auto;gap:3px 10px;align-items:center}
+.rk .p{font-weight:800;color:var(--soft);font-size:13px;text-align:center}
+.rk .nm{font-weight:700;font-size:13.5px}
+.rk .vv{font-weight:800;font-size:14px}
+.rk .tr{grid-column:2/4;height:8px;background:#f5eeea;border-radius:99px;overflow:hidden}
+.rk .tr i{display:block;height:100%;background:var(--rose);border-radius:99px}
+.rk:first-child .tr i{background:var(--choc)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:right;font-size:11px;color:var(--muted);font-weight:700;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:8px 4px;border-bottom:1px solid #f5eeea;font-variant-numeric:tabular-nums}
+.tblwrap{overflow-x:auto;margin-top:14px}
+details summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--rose);margin-top:12px}
+/* listas */
+.lst{display:flex;flex-direction:column;gap:8px}
+.li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.li .a{font-weight:700;font-size:13.5px}
+.li .b{font-weight:800}
+.li .c{grid-column:1/3;font-size:12px;color:var(--muted)}
+.li .tr{grid-column:1/3;height:8px;background:#f5eeea;border-radius:99px;overflow:hidden}
+.li .tr i{display:block;height:100%;background:var(--rose);border-radius:99px}
+.pill{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--goodbg);color:var(--good)}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mini div{background:#faf5f2;border-radius:14px;padding:12px}
+.mini b{display:block;font-size:22px;color:var(--choc)}
+.mini span{font-size:12px;color:var(--muted);font-weight:600;line-height:1.3;display:block;margin-top:2px}
+.ped{border-bottom:1px solid #f5eeea;padding:11px 0;display:grid;grid-template-columns:1fr auto;gap:3px 10px}
+.ped:last-child{border:0}
+.ped .w{font-weight:800;font-size:14px}
+.ped .t{font-weight:800;color:var(--good);font-size:14.5px}
+.ped .i{grid-column:1/3;font-size:12.5px;color:var(--ink);line-height:1.4}
+.ped .m{grid-column:1/3;font-size:11.5px;color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:24px;line-height:1.6}
+.foot button{border:0;background:var(--choc);color:#fff;font:700 13px inherit;font-family:inherit;padding:9px 14px;border-radius:10px;cursor:pointer;margin-top:6px}
+.loading{opacity:.45;transition:opacity .2s}
+.inst{margin-top:12px;background:#fff;border-radius:16px;padding:13px 14px;display:none;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;box-shadow:0 2px 12px rgba(74,44,32,.08)}
+.inst.show{display:grid}
+.inst img{width:44px;height:44px;border-radius:11px}
+.inst b{font-size:14px;color:var(--choc);display:block}
+.inst span{font-size:12.5px;color:var(--muted);line-height:1.4;display:block;margin-top:2px}
+.inst button{border:0;background:var(--choc);color:#fff;font:700 13px inherit;font-family:inherit;padding:9px 12px;border-radius:10px;cursor:pointer}
+.inst .x{background:transparent;color:var(--soft);padding:6px;font-size:18px;line-height:1}
+/* abas */
+.tabs{max-width:1100px;margin:14px auto 0;display:flex;gap:6px}
+.tabs button{border:0;background:rgba(255,255,255,.12);color:#f3dfe3;font:800 14px inherit;font-family:inherit;padding:10px 14px;border-radius:12px;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--choc)}
+header.ed{padding-bottom:22px}
+/* editor */
+#ed{display:none;max-width:760px;margin:0 auto;padding:14px 14px 120px}
+body.modo-ed #ed{display:block}
+body.modo-ed .bar,body.modo-ed #app,body.modo-lj .bar,body.modo-lj #app{display:none}
+#lj{display:none;max-width:760px;margin:0 auto;padding:14px 14px 110px}
+body.modo-lj #lj{display:block}
+.tabs{flex-wrap:wrap}
+.cfg{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 12px rgba(74,44,32,.06)}
+.cfg h3{font-size:16px;color:var(--choc);margin:0}
+.cfg .sub{margin:3px 0 0}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw2{position:relative;width:54px;height:32px;flex-shrink:0}
+.sw2 input{opacity:0;width:0;height:0}
+.sw2 span{position:absolute;inset:0;background:#e3d8d3;border-radius:99px;transition:.2s;cursor:pointer}
+.sw2 span:before{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw2 input:checked+span{background:#1e8a4c}
+.sw2 input:checked+span:before{transform:translateX(22px)}
+.est{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px}
+.est.on{background:#e6f6ec;color:#1e8a4c}.est.off{background:#fbe9e7;color:#b3261e}
+.fx{display:grid;grid-template-columns:auto 80px auto 96px 38px;gap:8px;align-items:center;margin-top:8px;font-size:14px;font-weight:700;color:var(--choc)}
+.fx input{border:2px solid #ece1dc;border-radius:11px;padding:9px;font:15px inherit;font-family:inherit;width:100%;box-sizing:border-box}
+.fx button{border:0;background:#fbe9e7;color:#b3261e;border-radius:10px;height:38px;cursor:pointer;font-size:15px}
+.achado{margin-top:10px;background:#faf5f2;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.achado a{color:var(--rose);font-weight:800}
+.ljmsg{font-size:13.5px;font-weight:700;margin-top:10px;min-height:18px}
+.ljmsg.err{color:#b3261e}.ljmsg.ok{color:#1e8a4c}
+.edtop{display:flex;gap:10px;align-items:center;margin:4px 0 12px;flex-wrap:wrap}
+.edtop p{flex:1;min-width:220px;font-size:13px;color:var(--muted);line-height:1.45}
+.bt{border:0;border-radius:12px;padding:11px 14px;font:800 14px inherit;font-family:inherit;cursor:pointer;background:var(--choc);color:#fff}
+.bt.rose{background:var(--rose)}.bt.light{background:#f5eeea;color:var(--choc)}.bt.red{background:#fbe9e7;color:#b3261e}
+.bt:disabled{opacity:.5;cursor:default}
+.prod{background:#fff;border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 2px 12px rgba(74,44,32,.06)}
+.prod.off{opacity:.6}
+.pr1{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}
+.pr1 .im{width:64px;height:64px;border-radius:14px;background:#f3ebe6 center/cover no-repeat;position:relative}
+.pr1 .im i{position:absolute;left:4px;bottom:4px;background:rgba(74,44,32,.85);color:#fff;font:800 9.5px system-ui;padding:2px 5px;border-radius:6px;font-style:normal}
+.pr1 b{font-size:15px;color:var(--choc);display:block;line-height:1.25}
+.pr1 .pp{font-size:13.5px;font-weight:800;color:var(--ink);margin-top:3px}
+.pr1 .pp s{color:var(--soft);font-weight:600;margin-right:5px}
+.pr1 .st{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.chip{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:#f5eeea;color:var(--muted)}
+.chip.pr{background:#fde8e6;color:#c0392b}.chip.es{background:#e9e4e2;color:#4f4542}.chip.oc{background:#fff4dc;color:#8a5a00}
+.ord{display:flex;flex-direction:column;gap:4px}
+.ord button{border:0;background:#f5eeea;color:var(--choc);width:34px;height:30px;border-radius:9px;font-size:15px;cursor:pointer}
+.ord button:disabled{opacity:.35}
+.sw{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.sw label{display:flex;align-items:center;justify-content:center;gap:6px;background:#faf5f2;border-radius:11px;padding:9px 6px;font-size:12.5px;font-weight:800;color:var(--choc);cursor:pointer;user-select:none;text-align:center}
+.sw input{width:17px;height:17px;accent-color:var(--rose);flex-shrink:0}
+.promo{display:none;margin-top:8px;background:#fdf1ef;border-radius:12px;padding:10px;align-items:center;gap:10px;flex-wrap:wrap}
+.promo.show{display:flex}
+.promo span{font-size:13px;font-weight:700;color:#8e2f24}
+.f{display:block;margin-top:10px}
+.f span{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.f select{width:100%;box-sizing:border-box;border:2px solid #ece1dc;border-radius:11px;padding:10px 11px;font:15px inherit;font-family:inherit;color:var(--ink);background:#fff}
+.cath{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;color:var(--choc);margin:18px 2px 8px}.cath:first-child{margin-top:4px}.cath small{font-weight:600;color:var(--muted);font-size:12px}
+.f input,.f textarea,.promo input{width:100%;box-sizing:border-box;border:2px solid #ece1dc;border-radius:11px;padding:10px 11px;font:15px inherit;font-family:inherit;color:var(--ink);background:#fff}
+.promo input{width:120px}
+.f textarea{resize:vertical;min-height:62px}
+.f input:focus,.f textarea:focus,.promo input:focus{outline:0;border-color:var(--rose)}
+.more{display:none;border-top:1px solid #f3ece8;margin-top:10px;padding-top:2px}
+.more.show{display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lnk{border:0;background:none;color:var(--rose);font:800 13px inherit;font-family:inherit;cursor:pointer;padding:8px 2px 0}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;box-shadow:0 -6px 24px rgba(74,44,32,.12);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:none}
+.savebar.show{display:block}
+.savebar .in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.savebar .msg{flex:1;font-size:13px;font-weight:700;color:var(--choc)}
+.savebar .msg.err{color:#b3261e}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(43,29,26,.5);display:none;align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+.modal .box{background:var(--cream);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media(min-width:600px){.modal{align-items:center}.modal .box{border-radius:22px}}
+.modal h3{font-size:18px;color:var(--choc);margin-bottom:2px}
+.fotoBox{margin-top:10px;display:flex;gap:12px;align-items:center}
+.fotoBox .pv{width:84px;height:84px;border-radius:16px;background:#f3ebe6 center/cover no-repeat;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:30px}
+.hint{font-size:11.5px;color:var(--soft);margin-top:8px}
+</style>
+</head>
+<body><div style="background:#fff3c4;color:#5a4300;font:600 13px/1.4 system-ui,sans-serif;padding:9px 12px;text-align:center">👀 Prévia do painel: os números são de exemplo e o que você mudar fica salvo só neste aparelho. <a href="../" style="color:#5e0563;font-weight:800">Abrir o cardápio ↗</a></div>
+<header><div class="in">
+  <div><small>Painel do cardápio</small><h1>Sua Doceria</h1></div>
+  <a href="../">Sair</a>
+</div>
+<div class="tabs" id="tabs"><button data-t="num" class="on">📊 Números</button><button data-t="ed">🍮 Meu cardápio</button><button data-t="lj">⚙️ Loja</button></div>
+</header>
+
+<div class="bar">
+  <div class="filters" id="filters">
+    <button data-p="hoje">Hoje</button><button data-p="ontem">Ontem</button><button data-p="7" class="on">7 dias</button><button data-p="30">30 dias</button><button data-p="90">90 dias</button>
+    <span class="sp"></span>
+    <label class="demo"><input type="checkbox" id="demo">Demonstração</label>
+  </div>
+  <div class="inst" id="inst"><img src="icone-192.png" alt=""><div><b>Coloque o painel na tela inicial</b><span id="instTxt"></span></div><div style="display:flex;align-items:center;gap:2px"><button id="instBtn" style="display:none">Instalar</button><button class="x" id="instX" aria-label="Fechar">✕</button></div></div>
+  <div class="banner" id="banner">🧪 Modo demonstração: os números abaixo são <b>dados de exemplo</b>, só para mostrar como o painel funciona.</div>
+</div>
+
+<div class="wrap" id="app">
+  <div class="grid kpis" id="kpis"></div>
+
+  <div class="sec">Do clique ao pedido</div>
+  <div class="grid two">
+    <div class="card"><h2>Funil de vendas</h2><div class="sub">Quantas pessoas chegaram em cada etapa.</div><div class="fun" id="funil"></div></div>
+    <div class="card"><h2>Combos e carrinhos</h2><div class="sub">Sugestão de combo e quem deixou itens no carrinho.</div><div class="mini" id="combos"></div><div id="aband" style="margin-top:12px"></div></div>
+  </div>
+
+  <div class="sec">Ao longo do tempo</div>
+  <div class="grid two">
+    <div class="card"><h2>Visitantes por dia</h2><div class="sub" id="visSub"></div><div class="chart" id="chVis"></div></div>
+    <div class="card"><h2>Pedidos por dia</h2><div class="sub" id="pedSub"></div><div class="chart" id="chPed"></div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>Horários de pico</h2><div class="sub" id="horaSub">Quando as pessoas mais abrem o cardápio.</div><div class="chart" id="chHora"></div><div class="hint">Toque nas barras para ver os números.</div></div>
+  </div>
+
+  <div class="sec">Cookies</div>
+  <div class="grid">
+    <div class="card"><h2>Ranking dos sabores</h2><div class="sub">Escolha o que quer comparar.</div>
+      <div class="seg" id="segSab"><button data-k="vendidos" class="on">Mais pedidos</button><button data-k="add">Mais adicionados</button><button data-k="ver_3d">Mais abertos em 3D</button><button data-k="mesa">Mais vistos na mesa</button><button data-k="girou">Mais girados</button></div>
+      <div class="rank" id="rank"></div>
+      <details><summary>Ver tabela completa</summary><div class="tblwrap"><table id="tblSab"></table></div></details>
+    </div>
+  </div>
+
+  <div class="sec">Quem são os visitantes</div>
+  <div class="grid two">
+    <div class="card"><h2>De onde vieram</h2><div class="sub">Visitantes e pedidos por origem.</div><div class="lst" id="origens"></div></div>
+    <div class="card"><h2>Celulares e "ver na mesa"</h2><div class="sub">Quem usou a realidade aumentada.</div><div class="lst" id="disps"></div><div class="mini" id="mesa" style="margin-top:14px"></div></div>
+  </div>
+
+  <div class="sec">Pedidos</div>
+  <div class="grid">
+    <div class="card"><h2>Últimos pedidos enviados</h2><div class="sub">Pedidos que foram abertos no WhatsApp pelo cardápio.</div><div id="peds"></div></div>
+  </div>
+
+  <div class="foot"><span id="upd"></span><br><button id="refresh">Atualizar agora</button></div>
+</div>
+<div id="ed">
+  <div class="edtop"><p>Mude preço, coloque em promoção, marque como esgotado ou esconda um produto. Tudo aparece no cardápio assim que você tocar em <b>Salvar</b>.</p>
+    <button class="bt rose" id="novoBtn">＋ Novo produto</button></div>
+  <div id="edLista"><div class="empty">Carregando…</div></div>
+  <div class="hint">Produtos com o selo <b>3D</b> já têm o cookie em 3D. Os produtos novos entram com foto; o 3D pode ser feito depois.</div>
+</div>
+<div id="lj">
+  <div class="cfg"><div class="tg"><div><h3>Loja aberta</h3><div class="sub">Desligue para pausar os pedidos (por exemplo, fora do horário ou quando acabar a produção do dia).</div></div>
+    <label class="sw2"><input type="checkbox" id="ljAberta"><span></span></label></div>
+    <span class="est" id="ljEst"></span>
+    <label class="f"><span>Mensagem que aparece quando a loja está fechada</span><input id="ljAviso" maxlength="160" placeholder="Ex.: Hoje estamos fechados. Voltamos amanhã às 14h!"></label>
+  </div>
+  <div class="cfg"><div class="tg"><div><h3>Frete por distância</h3><div class="sub">O cliente digita o CEP, confirma no mapa e o frete é calculado sozinho.</div></div>
+    <label class="sw2"><input type="checkbox" id="frAtivo"><span></span></label></div>
+    <div id="frCampos">
+      <div class="sub" style="margin-top:14px;font-weight:800;color:var(--choc)">De onde sai a entrega</div>
+      <div class="row2"><label class="f"><span>CEP</span><input id="oCep" inputmode="numeric" maxlength="9" placeholder="00000-000"></label><label class="f"><span>Número</span><input id="oNum" placeholder="123"></label></div>
+      <label class="f"><span>Rua</span><input id="oRua"></label>
+      <div class="row2"><label class="f"><span>Bairro</span><input id="oBairro"></label><label class="f"><span>Cidade</span><input id="oCidade"></label></div>
+      <button class="bt light" id="oAchar" style="margin-top:10px;width:100%">📍 Encontrar no mapa</button>
+      <div class="achado" id="oAchado" style="display:none"></div>
+      <div class="sub" style="margin-top:16px;font-weight:800;color:var(--choc)">Tabela de frete</div>
+      <div id="fxLista"></div>
+      <button class="lnk" id="fxMais">＋ Adicionar faixa</button>
+      <div class="row2"><label class="f"><span>Entrega até (km)</span><input id="frMax" inputmode="decimal" placeholder="8"></label><label class="f"><span>Frete grátis acima de (R$)</span><input id="frGratis" inputmode="decimal" placeholder="opcional"></label></div>
+      <div class="hint" id="frGoogle"></div>
+    </div>
+  </div>
+  <button class="bt rose" id="ljSalvar" style="width:100%;height:52px">Salvar configurações</button>
+  <div class="ljmsg" id="ljMsg"></div>
+</div>
+<div class="savebar" id="saveBar"><div class="in"><span class="msg" id="saveMsg">Você tem alterações não salvas</span><button class="bt light" id="desfazer">Desfazer</button><button class="bt rose" id="salvar">Salvar</button></div></div>
+<div class="modal" id="novo"><div class="box">
+  <h3>Novo produto</h3><div class="sub" style="margin:0">Ele aparece no cardápio com foto.</div>
+  <label class="f"><span>Nome</span><input id="nNome" maxlength="40" placeholder="Ex.: Cookie de Paçoca"></label>
+  <label class="f"><span>Descrição</span><textarea id="nDesc" maxlength="200" placeholder="Ex.: Massa amanteigada com pedaços de paçoca."></textarea></label>
+  <label class="f"><span>Preço (R$)</span><input id="nPreco" inputmode="decimal" placeholder="19,90"></label>
+  <label class="f" id="nCatWrap" style="display:none"><span>Categoria</span><select id="nCat"></select></label>
+  <div class="fotoBox"><div class="pv" id="nPv">📷</div><div><button class="bt light" id="nFotoBtn">Escolher foto</button><div class="hint" style="margin-top:6px">Uma foto quadrada e bem iluminada fica melhor.</div></div></div>
+  <input type="file" id="nFoto" accept="image/*" hidden>
+  <div class="hint" id="nErr" style="color:#b3261e;font-weight:700"></div>
+  <div class="row2" style="margin-top:14px"><button class="bt light" id="nCancel">Cancelar</button><button class="bt rose" id="nOk">Adicionar</button></div>
+</div></div>
+<input type="file" id="trocaFoto" accept="image/*" hidden>
+<div class="tip" id="tip"></div>
+
+<script>
+/* ===== PRÉVIA DO PAINEL SEM SERVIDOR: os dados ficam salvos neste aparelho e a prévia do cardápio lê daqui ===== */
+(function(){
+const K='doc_prev_',STATS={"hoje": {"periodo": {"ini": "2026-12-22", "fim": "2026-12-22"}, "kpi": {"visitantes": 20, "visitas": 20, "pedidos": 3, "conversao": 15.0, "faturamento": 37.0, "ticket": 12.33, "cookies": 7}, "funil": [{"etapa": "Abriram o cardápio", "n": 20}, {"etapa": "Viram um produto", "n": 13}, {"etapa": "Adicionaram ao pedido", "n": 5}, {"etapa": "Abriram o carrinho", "n": 5}, {"etapa": "Foram finalizar", "n": 3}, {"etapa": "Enviaram no WhatsApp", "n": 3}], "dias": [{"dia": "2026-12-22", "visitantes": 20, "pedidos": 3, "fat": 37.0}], "horas": {"visitas": [0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 2, 4, 6, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0], "pedidos": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "sabores": [{"id": "brigadeiro-colher", "nome": "Brigadeiro de colher", "girou": 1, "ver_3d": 1, "recheio": 0, "mesa": 1, "add": 2, "vendidos": 2}, {"id": "palha-brigadeiro", "nome": "Brigadeiro", "girou": 2, "ver_3d": 1, "recheio": 1, "mesa": 0, "add": 2, "vendidos": 1}, {"id": "palha-ninho", "nome": "Ninho", "girou": 1, "ver_3d": 0, "recheio": 0, "mesa": 0, "add": 2, "vendidos": 1}, {"id": "doce-brigadeiro", "nome": "Brigadeiro", "girou": 1, "ver_3d": 0, "recheio": 0, "mesa": 0, "add": 2, "vendidos": 1}, {"id": "brownie-bites", "nome": "Brownie bites (6 un.)", "girou": 1, "ver_3d": 1, "recheio": 0, "mesa": 1, "add": 1, "vendidos": 1}, {"id": "kibe-forno", "nome": "Kibe de forno", "girou": 0, "ver_3d": 0, "recheio": 0, "mesa": 0, "add": 1, "vendidos": 1}, {"id": "pudim", "nome": "Pudim 140 ml", "girou": 4, "ver_3d": 3, "recheio": 2, "mesa": 2, "add": 0, "vendidos": 0}, {"id": "doce-casadinho", "nome": "Casadinho", "girou": 2, "ver_3d": 2, "recheio": 1, "mesa": 2, "add": 0, "vendidos": 0}, {"id": "empadao-frango", "nome": "Empadão de frango", "girou": 1, "ver_3d": 1, "recheio": 0, "mesa": 0, "add": 0, "vendidos": 0}, {"id": "doce-ninho", "nome": "Ninho", "girou": 0, "ver_3d": 0, "recheio": 0, "mesa": 0, "add": 0, "vendidos": 0}], "origens": [{"nome": "instagram", "visitantes": 9, "pedidos": 1}, {"nome": "direto", "visitantes": 4, "pedidos": 0}, {"nome": "whatsapp", "visitantes": 4, "pedidos": 2}, {"nome": "google", "visitantes": 2, "pedidos": 0}, {"nome": "qrcode", "visitantes": 1, "pedidos": 0}], "dispositivos": [{"nome": "Android", "visitantes": 11, "pedidos": 2}, {"nome": "iPhone", "visitantes": 6, "pedidos": 1}, {"nome": "Computador", "visitantes": 3, "pedidos": 0}], "mesa": {"ar": 4, "sem_ar": 2, "alerta_sem_ar": 2, "camera_simples": 1, "fotos": 0}, "combos": {"sugestao_vista": 3, "sugestao_aceita": 0, "montados": {}}, "abandonados": {"carrinhos": 2, "valor": 13.0, "sabores": [{"nome": "Brigadeiro", "qtd": 1}, {"nome": "Ninho", "qtd": 1}, {"nome": "Brigadeiro", "qtd": 1}]}, "pedidos": [{"quando": "22/12 14:45", "ts": 1797961544.0, "nome": "Gabriel", "itens": "1× Ninho", "preco": "", "total": 5.0, "n": 1, "receber": "Retirada", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "22/12 12:09", "ts": 1797952167.0, "nome": "Fernanda", "itens": "1× Kibe de forno, 2× Brigadeiro de colher", "preco": "", "total": 19.0, "n": 3, "receber": "Entrega", "pagamento": "Cartão", "origem": "whatsapp"}, {"quando": "22/12 10:41", "ts": 1797946903.0, "nome": "Carla", "itens": "1× Brownie bites (6 un.), 1× Brigadeiro, 1× Brigadeiro", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Cartão", "origem": "instagram"}]}, "ontem": {"periodo": {"ini": "2026-12-21", "fim": "2026-12-21"}, "kpi": {"visitantes": 62, "visitas": 62, "pedidos": 13, "conversao": 21.0, "faturamento": 158.0, "ticket": 12.15, "cookies": 37}, "funil": [{"etapa": "Abriram o cardápio", "n": 62}, {"etapa": "Viram um produto", "n": 49}, {"etapa": "Adicionaram ao pedido", "n": 19}, {"etapa": "Abriram o carrinho", "n": 19}, {"etapa": "Foram finalizar", "n": 14}, {"etapa": "Enviaram no WhatsApp", "n": 13}], "dias": [{"dia": "2026-12-21", "visitantes": 62, "pedidos": 13, "fat": 158.0}], "horas": {"visitas": [1, 0, 0, 0, 0, 0, 1, 2, 0, 3, 3, 3, 2, 5, 5, 2, 4, 2, 7, 11, 3, 4, 4, 0], "pedidos": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 3, 1, 1, 0, 0, 2, 3, 0, 0, 1, 0]}, "sabores": [{"id": "empadao-frango", "nome": "Empadão de frango", "girou": 8, "ver_3d": 5, "recheio": 2, "mesa": 1, "add": 8, "vendidos": 8}, {"id": "palha-brigadeiro", "nome": "Brigadeiro", "girou": 3, "ver_3d": 3, "recheio": 1, "mesa": 1, "add": 7, "vendidos": 7}, {"id": "palha-ninho", "nome": "Ninho", "girou": 8, "ver_3d": 5, "recheio": 3, "mesa": 2, "add": 9, "vendidos": 6}, {"id": "doce-casadinho", "nome": "Casadinho", "girou": 5, "ver_3d": 5, "recheio": 2, "mesa": 2, "add": 5, "vendidos": 4}, {"id": "brigadeiro-colher", "nome": "Brigadeiro de colher", "girou": 6, "ver_3d": 3, "recheio": 0, "mesa": 2, "add": 2, "vendidos": 4}, {"id": "doce-brigadeiro", "nome": "Brigadeiro", "girou": 7, "ver_3d": 5, "recheio": 2, "mesa": 1, "add": 5, "vendidos": 3}, {"id": "kibe-forno", "nome": "Kibe de forno", "girou": 3, "ver_3d": 2, "recheio": 1, "mesa": 2, "add": 3, "vendidos": 2}, {"id": "doce-ninho", "nome": "Ninho", "girou": 2, "ver_3d": 1, "recheio": 0, "mesa": 0, "add": 3, "vendidos": 2}, {"id": "pudim", "nome": "Pudim 140 ml", "girou": 3, "ver_3d": 3, "recheio": 2, "mesa": 2, "add": 1, "vendidos": 1}, {"id": "brownie-bites", "nome": "Brownie bites (6 un.)", "girou": 4, "ver_3d": 3, "recheio": 1, "mesa": 2, "add": 1, "vendidos": 0}], "origens": [{"nome": "instagram", "visitantes": 30, "pedidos": 6}, {"nome": "whatsapp", "visitantes": 20, "pedidos": 4}, {"nome": "direto", "visitantes": 9, "pedidos": 3}, {"nome": "google", "visitantes": 2, "pedidos": 0}, {"nome": "qrcode", "visitantes": 1, "pedidos": 0}], "dispositivos": [{"nome": "Android", "visitantes": 32, "pedidos": 8}, {"nome": "iPhone", "visitantes": 23, "pedidos": 3}, {"nome": "Computador", "visitantes": 7, "pedidos": 2}], "mesa": {"ar": 10, "sem_ar": 5, "alerta_sem_ar": 5, "camera_simples": 3, "fotos": 0}, "combos": {"sugestao_vista": 14, "sugestao_aceita": 5, "montados": {"3": 5}}, "abandonados": {"carrinhos": 6, "valor": 92.0, "sabores": [{"nome": "Ninho", "qtd": 3}, {"nome": "Brigadeiro", "qtd": 2}, {"nome": "Empadão de frango", "qtd": 2}, {"nome": "Casadinho", "qtd": 1}, {"nome": "Brownie bites (6 un.)", "qtd": 1}, {"nome": "Kibe de forno", "qtd": 1}, {"nome": "Pudim 140 ml", "qtd": 1}, {"nome": "Brigadeiro", "qtd": 1}, {"nome": "Ninho", "qtd": 1}]}, "pedidos": [{"quando": "21/12 22:07", "ts": 1797901667.0, "nome": "Rafael", "itens": "1× Ninho", "preco": "", "total": 5.0, "n": 1, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "21/12 19:46", "ts": 1797893215.0, "nome": "Júlia", "itens": "1× Ninho, 1× Empadão de frango, 1× Ninho", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "21/12 19:27", "ts": 1797892021.0, "nome": "Igor", "itens": "1× Ninho, 1× Empadão de frango, 1× Brigadeiro de colher", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 19:11", "ts": 1797891087.0, "nome": "Thiago", "itens": "1× Brigadeiro", "preco": "", "total": 5.0, "n": 1, "receber": "Entrega", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "21/12 18:51", "ts": 1797889912.0, "nome": "Diego", "itens": "1× Brigadeiro de colher, 1× Empadão de frango", "preco": "", "total": 5.0, "n": 2, "receber": "Entrega", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "21/12 18:05", "ts": 1797887138.0, "nome": "Igor", "itens": "1× Brigadeiro, 2× Kibe de forno, 2× Casadinho, 2× Brigadeiro, 1× Empadão de frango, 1× Ninho, 1× Ninho", "preco": "", "total": 25.0, "n": 10, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 15:47", "ts": 1797878832.0, "nome": "Vanessa", "itens": "1× Brigadeiro de colher, 1× Empadão de frango", "preco": "", "total": 5.0, "n": 2, "receber": "Retirada", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 14:29", "ts": 1797874167.0, "nome": "Ana", "itens": "1× Casadinho, 2× Brigadeiro", "preco": "", "total": 10.0, "n": 3, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "direto"}, {"quando": "21/12 13:40", "ts": 1797871236.0, "nome": "Fernanda", "itens": "1× Brigadeiro, 1× Empadão de frango", "preco": "", "total": 5.0, "n": 2, "receber": "Retirada", "pagamento": "Pix", "origem": "direto"}, {"quando": "21/12 13:08", "ts": 1797869287.0, "nome": "Natália", "itens": "1× Brigadeiro", "preco": "", "total": 5.0, "n": 1, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "whatsapp"}, {"quando": "21/12 13:07", "ts": 1797869232.0, "nome": "Paula", "itens": "1× Brigadeiro, 1× Brigadeiro de colher, 1× Empadão de frango", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 10:31", "ts": 1797859904.0, "nome": "Bruna", "itens": "1× Casadinho, 1× Brigadeiro, 1× Empadão de frango", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "direto"}, {"quando": "21/12 00:57", "ts": 1797825470.0, "nome": "Mariana", "itens": "2× Ninho, 1× Pudim 140 ml", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}]}, "7": {"periodo": {"ini": "2026-12-16", "fim": "2026-12-22"}, "kpi": {"visitantes": 602, "visitas": 602, "pedidos": 98, "conversao": 16.3, "faturamento": 1275.0, "ticket": 13.01, "cookies": 324}, "funil": [{"etapa": "Abriram o cardápio", "n": 602}, {"etapa": "Viram um produto", "n": 461}, {"etapa": "Adicionaram ao pedido", "n": 159}, {"etapa": "Abriram o carrinho", "n": 159}, {"etapa": "Foram finalizar", "n": 112}, {"etapa": "Enviaram no WhatsApp", "n": 98}], "dias": [{"dia": "2026-12-16", "visitantes": 62, "pedidos": 13, "fat": 158.0}, {"dia": "2026-12-17", "visitantes": 68, "pedidos": 11, "fat": 83.0}, {"dia": "2026-12-18", "visitantes": 123, "pedidos": 16, "fat": 217.0}, {"dia": "2026-12-19", "visitantes": 105, "pedidos": 18, "fat": 235.0}, {"dia": "2026-12-20", "visitantes": 124, "pedidos": 24, "fat": 356.0}, {"dia": "2026-12-21", "visitantes": 87, "pedidos": 12, "fat": 168.0}, {"dia": "2026-12-22", "visitantes": 33, "pedidos": 4, "fat": 58.0}], "horas": {"visitas": [4, 7, 0, 0, 0, 0, 6, 6, 8, 16, 27, 35, 50, 36, 30, 25, 34, 39, 52, 55, 59, 67, 39, 7], "pedidos": [1, 0, 0, 0, 0, 0, 1, 1, 2, 3, 5, 3, 12, 8, 4, 4, 4, 5, 9, 10, 10, 9, 7, 0]}, "sabores": [{"id": "palha-ninho", "nome": "Ninho", "girou": 65, "ver_3d": 53, "recheio": 30, "mesa": 20, "add": 69, "vendidos": 50}, {"id": "doce-brigadeiro", "nome": "Brigadeiro", "girou": 59, "ver_3d": 42, "recheio": 23, "mesa": 20, "add": 63, "vendidos": 46}, {"id": "empadao-frango", "nome": "Empadão de frango", "girou": 68, "ver_3d": 46, "recheio": 21, "mesa": 20, "add": 57, "vendidos": 41}, {"id": "kibe-forno", "nome": "Kibe de forno", "girou": 39, "ver_3d": 30, "recheio": 13, "mesa": 13, "add": 48, "vendidos": 37}, {"id": "doce-casadinho", "nome": "Casadinho", "girou": 42, "ver_3d": 26, "recheio": 15, "mesa": 7, "add": 49, "vendidos": 32}, {"id": "brigadeiro-colher", "nome": "Brigadeiro de colher", "girou": 47, "ver_3d": 32, "recheio": 12, "mesa": 13, "add": 43, "vendidos": 32}, {"id": "palha-brigadeiro", "nome": "Brigadeiro", "girou": 56, "ver_3d": 42, "recheio": 25, "mesa": 18, "add": 39, "vendidos": 31}, {"id": "pudim", "nome": "Pudim 140 ml", "girou": 44, "ver_3d": 32, "recheio": 17, "mesa": 17, "add": 40, "vendidos": 25}, {"id": "doce-ninho", "nome": "Ninho", "girou": 16, "ver_3d": 12, "recheio": 8, "mesa": 4, "add": 20, "vendidos": 17}, {"id": "brownie-bites", "nome": "Brownie bites (6 un.)", "girou": 25, "ver_3d": 18, "recheio": 11, "mesa": 6, "add": 23, "vendidos": 13}], "origens": [{"nome": "instagram", "visitantes": 297, "pedidos": 47}, {"nome": "whatsapp", "visitantes": 154, "pedidos": 27}, {"nome": "direto", "visitantes": 74, "pedidos": 11}, {"nome": "google", "visitantes": 47, "pedidos": 7}, {"nome": "qrcode", "visitantes": 30, "pedidos": 6}], "dispositivos": [{"nome": "Android", "visitantes": 313, "pedidos": 57}, {"nome": "iPhone", "visitantes": 247, "pedidos": 35}, {"nome": "Computador", "visitantes": 42, "pedidos": 6}], "mesa": {"ar": 105, "sem_ar": 33, "alerta_sem_ar": 33, "camera_simples": 21, "fotos": 5}, "combos": {"sugestao_vista": 108, "sugestao_aceita": 39, "montados": {"3": 37, "6": 2}}, "abandonados": {"carrinhos": 61, "valor": 1236.0, "sabores": [{"nome": "Ninho", "qtd": 26}, {"nome": "Empadão de frango", "qtd": 24}, {"nome": "Brigadeiro", "qtd": 23}, {"nome": "Pudim 140 ml", "qtd": 19}, {"nome": "Casadinho", "qtd": 17}, {"nome": "Kibe de forno", "qtd": 14}, {"nome": "Brigadeiro de colher", "qtd": 13}, {"nome": "Brownie bites (6 un.)", "qtd": 12}, {"nome": "Brigadeiro", "qtd": 12}, {"nome": "Ninho", "qtd": 6}]}, "pedidos": [{"quando": "22/12 12:50", "ts": 1797954613.0, "nome": "Igor", "itens": "1× Casadinho, 1× Pudim 140 ml, 1× Brigadeiro de colher, 1× Kibe de forno", "preco": "", "total": 10.0, "n": 4, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "22/12 11:33", "ts": 1797950032.0, "nome": "Diego", "itens": "1× Empadão de frango, 1× Ninho, 1× Casadinho", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "22/12 10:14", "ts": 1797945261.0, "nome": "Vanessa", "itens": "2× Casadinho, 1× Ninho, 2× Brigadeiro, 1× Kibe de forno", "preco": "", "total": 15.0, "n": 6, "receber": "Entrega", "pagamento": "Cartão", "origem": "instagram"}, {"quando": "22/12 09:53", "ts": 1797944023.0, "nome": "Eduarda", "itens": "1× Pudim 140 ml, 1× Ninho, 1× Brigadeiro", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 22:29", "ts": 1797902985.0, "nome": "Lucas", "itens": "1× Kibe de forno", "preco": "", "total": 14.0, "n": 1, "receber": "Entrega", "pagamento": "Cartão", "origem": "instagram"}, {"quando": "21/12 21:56", "ts": 1797901001.0, "nome": "Bruna", "itens": "2× Casadinho, 1× Empadão de frango", "preco": "", "total": 20.0, "n": 3, "receber": "Retirada", "pagamento": "Cartão", "origem": "whatsapp"}, {"quando": "21/12 21:50", "ts": 1797900648.0, "nome": "Júlia", "itens": "1× Ninho, 1× Brigadeiro de colher", "preco": "", "total": 5.0, "n": 2, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "21/12 20:43", "ts": 1797896599.0, "nome": "Paula", "itens": "1× Brigadeiro de colher, 1× Kibe de forno, 1× Brigadeiro", "preco": "", "total": 19.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 19:50", "ts": 1797893409.0, "nome": "Otávio", "itens": "1× Brigadeiro de colher, 2× Ninho, 1× Casadinho, 1× Brigadeiro, 2× Empadão de frango, 2× Ninho, 1× Brigadeiro", "preco": "", "total": 25.0, "n": 10, "receber": "Retirada", "pagamento": "Pix", "origem": "direto"}, {"quando": "21/12 19:21", "ts": 1797891686.0, "nome": "Otávio", "itens": "1× Casadinho, 1× Brownie bites (6 un.), 1× Pudim 140 ml", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 18:27", "ts": 1797888440.0, "nome": "Mariana", "itens": "1× Casadinho, 1× Ninho, 1× Brownie bites (6 un.), 1× Brigadeiro", "preco": "", "total": 10.0, "n": 4, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 17:28", "ts": 1797884884.0, "nome": "Karina", "itens": "1× Empadão de frango, 1× Brigadeiro", "preco": "", "total": 5.0, "n": 2, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 17:18", "ts": 1797884286.0, "nome": "Thiago", "itens": "1× Brigadeiro", "preco": "", "total": 5.0, "n": 1, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "21/12 12:07", "ts": 1797865665.0, "nome": "Otávio", "itens": "2× Brigadeiro de colher, 1× Pudim 140 ml", "preco": "", "total": 13.0, "n": 3, "receber": "Retirada", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 09:59", "ts": 1797857955.0, "nome": "Gabriel", "itens": "1× Ninho, 1× Brownie bites (6 un.), 1× Kibe de forno", "preco": "", "total": 19.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "direto"}, {"quando": "21/12 08:27", "ts": 1797852461.0, "nome": "Helena", "itens": "1× Empadão de frango, 1× Brigadeiro de colher, 1× Kibe de forno", "preco": "", "total": 20.0, "n": 3, "receber": "Retirada", "pagamento": "Cartão", "origem": "instagram"}, {"quando": "20/12 22:31", "ts": 1797816665.0, "nome": "Rafael", "itens": "1× Pudim 140 ml, 1× Empadão de frango", "preco": "", "total": 5.0, "n": 2, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "20/12 22:25", "ts": 1797816339.0, "nome": "Bruna", "itens": "1× Brigadeiro, 1× Pudim 140 ml, 1× Kibe de forno", "preco": "", "total": 19.0, "n": 3, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "20/12 21:40", "ts": 1797813618.0, "nome": "Vanessa", "itens": "2× Brigadeiro, 1× Empadão de frango", "preco": "", "total": 20.0, "n": 3, "receber": "Retirada", "pagamento": "Pix", "origem": "instagram"}, {"quando": "20/12 21:32", "ts": 1797813151.0, "nome": "Ana", "itens": "1× Ninho, 2× Kibe de forno", "preco": "", "total": 19.0, "n": 3, "receber": "Retirada", "pagamento": "Cartão", "origem": "whatsapp"}, {"quando": "20/12 21:19", "ts": 1797812376.0, "nome": "Bruna", "itens": "1× Ninho, 1× Kibe de forno", "preco": "", "total": 5.0, "n": 2, "receber": "Retirada", "pagamento": "Dinheiro", "origem": "whatsapp"}, {"quando": "20/12 21:08", "ts": 1797811713.0, "nome": "Eduarda", "itens": "1× Brigadeiro", "preco": "", "total": 3.0, "n": 1, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "20/12 20:58", "ts": 1797811134.0, "nome": "Karina", "itens": "1× Brigadeiro, 2× Kibe de forno, 1× Brigadeiro de colher", "preco": "", "total": 10.0, "n": 4, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "20/12 20:53", "ts": 1797810811.0, "nome": "Vanessa", "itens": "2× Kibe de forno, 1× Pudim 140 ml, 1× Brigadeiro de colher, 2× Ninho", "preco": "", "total": 15.0, "n": 6, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "20/12 20:35", "ts": 1797809742.0, "nome": "Thiago", "itens": "2× Empadão de frango, 1× Brigadeiro de colher", "preco": "", "total": 20.0, "n": 3, "receber": "Retirada", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "20/12 20:27", "ts": 1797809268.0, "nome": "Eduarda", "itens": "1× Empadão de frango", "preco": "", "total": 15.0, "n": 1, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "20/12 20:04", "ts": 1797807846.0, "nome": "Diego", "itens": "1× Casadinho, 1× Brigadeiro de colher, 1× Ninho", "preco": "", "total": 13.0, "n": 3, "receber": "Retirada", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "20/12 19:54", "ts": 1797807291.0, "nome": "Lucas", "itens": "1× Kibe de forno, 1× Empadão de frango, 1× Pudim 140 ml", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "20/12 19:21", "ts": 1797805263.0, "nome": "Natália", "itens": "1× Brigadeiro, 1× Brigadeiro, 1× Brigadeiro de colher, 1× Ninho", "preco": "", "total": 10.0, "n": 4, "receber": "Entrega", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "20/12 18:16", "ts": 1797801367.0, "nome": "Júlia", "itens": "2× Kibe de forno, 5× Ninho, 2× Brigadeiro, 3× Brigadeiro, 1× Ninho, 1× Casadinho, 2× Pudim 140 ml, 3× Empadão de frango, 1× Brigadeiro de colher", "preco": "", "total": 50.0, "n": 20, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}]}, "30": {"periodo": {"ini": "2026-11-23", "fim": "2026-12-22"}, "kpi": {"visitantes": 2573, "visitas": 2573, "pedidos": 445, "conversao": 17.3, "faturamento": 5983.0, "ticket": 13.44, "cookies": 1593}, "funil": [{"etapa": "Abriram o cardápio", "n": 2573}, {"etapa": "Viram um produto", "n": 1931}, {"etapa": "Adicionaram ao pedido", "n": 731}, {"etapa": "Abriram o carrinho", "n": 731}, {"etapa": "Foram finalizar", "n": 516}, {"etapa": "Enviaram no WhatsApp", "n": 445}], "dias": [{"dia": "2026-11-23", "visitantes": 62, "pedidos": 13, "fat": 158.0}, {"dia": "2026-11-24", "visitantes": 68, "pedidos": 11, "fat": 83.0}, {"dia": "2026-11-25", "visitantes": 88, "pedidos": 14, "fat": 187.0}, {"dia": "2026-11-26", "visitantes": 81, "pedidos": 13, "fat": 156.0}, {"dia": "2026-11-27", "visitantes": 91, "pedidos": 18, "fat": 247.0}, {"dia": "2026-11-28", "visitantes": 121, "pedidos": 22, "fat": 295.0}, {"dia": "2026-11-29", "visitantes": 123, "pedidos": 20, "fat": 280.0}, {"dia": "2026-11-30", "visitantes": 80, "pedidos": 17, "fat": 243.0}, {"dia": "2026-12-01", "visitantes": 80, "pedidos": 8, "fat": 120.0}, {"dia": "2026-12-02", "visitantes": 63, "pedidos": 12, "fat": 140.0}, {"dia": "2026-12-03", "visitantes": 85, "pedidos": 13, "fat": 184.0}, {"dia": "2026-12-04", "visitantes": 100, "pedidos": 18, "fat": 318.0}, {"dia": "2026-12-05", "visitantes": 107, "pedidos": 13, "fat": 207.0}, {"dia": "2026-12-06", "visitantes": 91, "pedidos": 10, "fat": 129.0}, {"dia": "2026-12-07", "visitantes": 67, "pedidos": 22, "fat": 265.0}, {"dia": "2026-12-08", "visitantes": 72, "pedidos": 10, "fat": 119.0}, {"dia": "2026-12-09", "visitantes": 77, "pedidos": 13, "fat": 158.0}, {"dia": "2026-12-10", "visitantes": 80, "pedidos": 15, "fat": 251.0}, {"dia": "2026-12-11", "visitantes": 124, "pedidos": 19, "fat": 236.0}, {"dia": "2026-12-12", "visitantes": 123, "pedidos": 23, "fat": 247.0}, {"dia": "2026-12-13", "visitantes": 119, "pedidos": 24, "fat": 318.0}, {"dia": "2026-12-14", "visitantes": 65, "pedidos": 8, "fat": 87.0}, {"dia": "2026-12-15", "visitantes": 79, "pedidos": 16, "fat": 242.0}, {"dia": "2026-12-16", "visitantes": 69, "pedidos": 15, "fat": 209.0}, {"dia": "2026-12-17", "visitantes": 68, "pedidos": 12, "fat": 151.0}, {"dia": "2026-12-18", "visitantes": 90, "pedidos": 13, "fat": 253.0}, {"dia": "2026-12-19", "visitantes": 109, "pedidos": 21, "fat": 281.0}, {"dia": "2026-12-20", "visitantes": 91, "pedidos": 13, "fat": 163.0}, {"dia": "2026-12-21", "visitantes": 76, "pedidos": 17, "fat": 221.0}, {"dia": "2026-12-22", "visitantes": 24, "pedidos": 2, "fat": 35.0}], "horas": {"visitas": [36, 20, 0, 0, 0, 0, 20, 41, 55, 67, 103, 125, 152, 135, 100, 115, 147, 186, 228, 289, 288, 248, 157, 61], "pedidos": [7, 4, 0, 0, 0, 0, 5, 5, 11, 13, 19, 20, 31, 23, 15, 18, 26, 35, 41, 45, 42, 42, 34, 9]}, "sabores": [{"id": "palha-ninho", "nome": "Ninho", "girou": 271, "ver_3d": 208, "recheio": 116, "mesa": 82, "add": 331, "vendidos": 241}, {"id": "empadao-frango", "nome": "Empadão de frango", "girou": 279, "ver_3d": 207, "recheio": 116, "mesa": 87, "add": 337, "vendidos": 225}, {"id": "doce-brigadeiro", "nome": "Brigadeiro", "girou": 238, "ver_3d": 177, "recheio": 98, "mesa": 81, "add": 260, "vendidos": 191}, {"id": "palha-brigadeiro", "nome": "Brigadeiro", "girou": 210, "ver_3d": 160, "recheio": 85, "mesa": 73, "add": 236, "vendidos": 180}, {"id": "pudim", "nome": "Pudim 140 ml", "girou": 196, "ver_3d": 146, "recheio": 83, "mesa": 63, "add": 254, "vendidos": 169}, {"id": "brigadeiro-colher", "nome": "Brigadeiro de colher", "girou": 185, "ver_3d": 122, "recheio": 63, "mesa": 53, "add": 221, "vendidos": 155}, {"id": "doce-casadinho", "nome": "Casadinho", "girou": 196, "ver_3d": 138, "recheio": 79, "mesa": 53, "add": 212, "vendidos": 141}, {"id": "kibe-forno", "nome": "Kibe de forno", "girou": 179, "ver_3d": 131, "recheio": 63, "mesa": 57, "add": 194, "vendidos": 131}, {"id": "brownie-bites", "nome": "Brownie bites (6 un.)", "girou": 90, "ver_3d": 66, "recheio": 35, "mesa": 25, "add": 119, "vendidos": 82}, {"id": "doce-ninho", "nome": "Ninho", "girou": 87, "ver_3d": 63, "recheio": 33, "mesa": 22, "add": 99, "vendidos": 78}], "origens": [{"nome": "instagram", "visitantes": 1303, "pedidos": 216}, {"nome": "whatsapp", "visitantes": 629, "pedidos": 109}, {"nome": "direto", "visitantes": 308, "pedidos": 59}, {"nome": "google", "visitantes": 196, "pedidos": 38}, {"nome": "qrcode", "visitantes": 137, "pedidos": 23}], "dispositivos": [{"nome": "Android", "visitantes": 1312, "pedidos": 228}, {"nome": "iPhone", "visitantes": 1067, "pedidos": 189}, {"nome": "Computador", "visitantes": 194, "pedidos": 28}], "mesa": {"ar": 428, "sem_ar": 168, "alerta_sem_ar": 168, "camera_simples": 102, "fotos": 25}, "combos": {"sugestao_vista": 466, "sugestao_aceita": 154, "montados": {"3": 135, "6": 19}}, "abandonados": {"carrinhos": 286, "valor": 6373.0, "sabores": [{"nome": "Empadão de frango", "qtd": 134}, {"nome": "Ninho", "qtd": 117}, {"nome": "Pudim 140 ml", "qtd": 100}, {"nome": "Brigadeiro", "qtd": 95}, {"nome": "Casadinho", "qtd": 87}, {"nome": "Kibe de forno", "qtd": 74}, {"nome": "Brigadeiro", "qtd": 74}, {"nome": "Brigadeiro de colher", "qtd": 71}, {"nome": "Brownie bites (6 un.)", "qtd": 46}, {"nome": "Ninho", "qtd": 30}]}, "pedidos": [{"quando": "22/12 09:08", "ts": 1797941329.0, "nome": "Igor", "itens": "1× Kibe de forno, 3× Brigadeiro, 3× Casadinho, 1× Empadão de frango, 1× Brigadeiro, 1× Brigadeiro de colher", "preco": "", "total": 25.0, "n": 10, "receber": "Retirada", "pagamento": "Pix", "origem": "direto"}, {"quando": "22/12 06:22", "ts": 1797931320.0, "nome": "Ana", "itens": "1× Brigadeiro, 1× Ninho, 1× Ninho", "preco": "", "total": 10.0, "n": 3, "receber": "Retirada", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 22:44", "ts": 1797903895.0, "nome": "Carla", "itens": "2× Empadão de frango, 1× Ninho, 2× Kibe de forno, 1× Brigadeiro de colher, 1× Ninho, 1× Brigadeiro, 1× Brigadeiro, 1× Pudim 140 ml", "preco": "", "total": 25.0, "n": 10, "receber": "Retirada", "pagamento": "Dinheiro", "origem": "whatsapp"}, {"quando": "21/12 22:44", "ts": 1797903888.0, "nome": "Paula", "itens": "1× Brigadeiro, 1× Brownie bites (6 un.), 1× Pudim 140 ml", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 22:43", "ts": 1797903826.0, "nome": "Vanessa", "itens": "1× Brigadeiro, 1× Empadão de frango, 1× Brigadeiro", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 21:58", "ts": 1797901089.0, "nome": "Bruna", "itens": "2× Brigadeiro, 1× Casadinho", "preco": "", "total": 10.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "direto"}, {"quando": "21/12 21:51", "ts": 1797900703.0, "nome": "Natália", "itens": "1× Brigadeiro", "preco": "", "total": 3.0, "n": 1, "receber": "Retirada", "pagamento": "Cartão", "origem": "instagram"}, {"quando": "21/12 20:57", "ts": 1797897474.0, "nome": "Eduarda", "itens": "1× Kibe de forno", "preco": "", "total": 14.0, "n": 1, "receber": "Entrega", "pagamento": "Cartão", "origem": "qrcode"}, {"quando": "21/12 20:30", "ts": 1797895819.0, "nome": "Rafael", "itens": "1× Brigadeiro, 1× Pudim 140 ml", "preco": "", "total": 5.0, "n": 2, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 19:59", "ts": 1797893989.0, "nome": "Vanessa", "itens": "1× Brigadeiro, 2× Pudim 140 ml", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Cartão", "origem": "instagram"}, {"quando": "21/12 18:48", "ts": 1797889727.0, "nome": "Bruna", "itens": "1× Pudim 140 ml", "preco": "", "total": 8.0, "n": 1, "receber": "Retirada", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "21/12 18:20", "ts": 1797888005.0, "nome": "Helena", "itens": "2× Empadão de frango, 1× Brigadeiro de colher", "preco": "", "total": 20.0, "n": 3, "receber": "Retirada", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "21/12 18:17", "ts": 1797887825.0, "nome": "Vanessa", "itens": "1× Kibe de forno, 2× Brownie bites (6 un.), 2× Brigadeiro, 1× Ninho", "preco": "", "total": 15.0, "n": 6, "receber": "Entrega", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "21/12 16:54", "ts": 1797882876.0, "nome": "Fernanda", "itens": "1× Ninho", "preco": "", "total": 5.0, "n": 1, "receber": "Entrega", "pagamento": "Pix", "origem": "direto"}, {"quando": "21/12 16:40", "ts": 1797882031.0, "nome": "Ana", "itens": "1× Empadão de frango", "preco": "", "total": 15.0, "n": 1, "receber": "Entrega", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "21/12 15:24", "ts": 1797877497.0, "nome": "Karina", "itens": "2× Ninho, 2× Empadão de frango, 1× Pudim 140 ml, 3× Brigadeiro, 1× Casadinho, 1× Brigadeiro de colher", "preco": "", "total": 25.0, "n": 10, "receber": "Entrega", "pagamento": "Pix", "origem": "google"}, {"quando": "21/12 12:57", "ts": 1797868636.0, "nome": "Ana", "itens": "1× Brigadeiro, 1× Ninho, 3× Brigadeiro de colher, 1× Pudim 140 ml", "preco": "", "total": 15.0, "n": 6, "receber": "Entrega", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "21/12 10:17", "ts": 1797859076.0, "nome": "Otávio", "itens": "1× Brigadeiro de colher, 1× Casadinho, 1× Empadão de frango, 1× Pudim 140 ml", "preco": "", "total": 10.0, "n": 4, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 09:53", "ts": 1797857607.0, "nome": "Lucas", "itens": "1× Brigadeiro, 1× Kibe de forno", "preco": "", "total": 5.0, "n": 2, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "whatsapp"}, {"quando": "20/12 21:15", "ts": 1797812156.0, "nome": "Carla", "itens": "2× Ninho, 1× Brownie bites (6 un.), 1× Casadinho, 1× Pudim 140 ml, 1× Brigadeiro de colher", "preco": "", "total": 15.0, "n": 6, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "whatsapp"}, {"quando": "20/12 19:22", "ts": 1797805361.0, "nome": "Ana", "itens": "1× Brigadeiro, 1× Brigadeiro de colher, 1× Pudim 140 ml", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Cartão", "origem": "instagram"}, {"quando": "20/12 19:09", "ts": 1797804579.0, "nome": "Sabrina", "itens": "1× Kibe de forno, 1× Ninho", "preco": "", "total": 5.0, "n": 2, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "whatsapp"}, {"quando": "20/12 17:33", "ts": 1797798831.0, "nome": "Júlia", "itens": "1× Pudim 140 ml, 1× Brigadeiro de colher, 1× Ninho", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Cartão", "origem": "instagram"}, {"quando": "20/12 16:38", "ts": 1797795528.0, "nome": "Mariana", "itens": "2× Empadão de frango, 1× Pudim 140 ml", "preco": "", "total": 20.0, "n": 3, "receber": "Retirada", "pagamento": "Pix", "origem": "instagram"}, {"quando": "20/12 16:13", "ts": 1797794010.0, "nome": "Natália", "itens": "1× Brigadeiro", "preco": "", "total": 3.0, "n": 1, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "20/12 14:51", "ts": 1797789087.0, "nome": "Helena", "itens": "1× Kibe de forno, 1× Empadão de frango, 1× Pudim 140 ml", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Cartão", "origem": "direto"}, {"quando": "20/12 13:48", "ts": 1797785286.0, "nome": "Karina", "itens": "1× Empadão de frango", "preco": "", "total": 15.0, "n": 1, "receber": "Retirada", "pagamento": "Pix", "origem": "instagram"}, {"quando": "20/12 13:44", "ts": 1797785078.0, "nome": "Otávio", "itens": "2× Brigadeiro de colher, 1× Pudim 140 ml", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "direto"}, {"quando": "20/12 10:33", "ts": 1797773584.0, "nome": "Mariana", "itens": "1× Pudim 140 ml, 2× Brigadeiro, 1× Empadão de frango, 1× Brigadeiro, 1× Brigadeiro de colher", "preco": "", "total": 15.0, "n": 6, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "20/12 09:10", "ts": 1797768621.0, "nome": "Fernanda", "itens": "1× Brigadeiro de colher, 1× Ninho, 1× Casadinho", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Cartão", "origem": "instagram"}]}, "90": {"periodo": {"ini": "2026-09-24", "fim": "2026-12-22"}, "kpi": {"visitantes": 7774, "visitas": 7774, "pedidos": 1296, "conversao": 16.7, "faturamento": 17353.0, "ticket": 13.39, "cookies": 4625}, "funil": [{"etapa": "Abriram o cardápio", "n": 7774}, {"etapa": "Viram um produto", "n": 5780}, {"etapa": "Adicionaram ao pedido", "n": 2221}, {"etapa": "Abriram o carrinho", "n": 2221}, {"etapa": "Foram finalizar", "n": 1572}, {"etapa": "Enviaram no WhatsApp", "n": 1296}], "dias": [{"dia": "2026-09-24", "visitantes": 62, "pedidos": 13, "fat": 158.0}, {"dia": "2026-09-25", "visitantes": 103, "pedidos": 19, "fat": 201.0}, {"dia": "2026-09-26", "visitantes": 93, "pedidos": 9, "fat": 100.0}, {"dia": "2026-09-27", "visitantes": 105, "pedidos": 14, "fat": 220.0}, {"dia": "2026-09-28", "visitantes": 87, "pedidos": 19, "fat": 287.0}, {"dia": "2026-09-29", "visitantes": 64, "pedidos": 9, "fat": 97.0}, {"dia": "2026-09-30", "visitantes": 82, "pedidos": 13, "fat": 175.0}, {"dia": "2026-10-01", "visitantes": 85, "pedidos": 12, "fat": 144.0}, {"dia": "2026-10-02", "visitantes": 116, "pedidos": 17, "fat": 249.0}, {"dia": "2026-10-03", "visitantes": 97, "pedidos": 16, "fat": 213.0}, {"dia": "2026-10-04", "visitantes": 115, "pedidos": 20, "fat": 331.0}, {"dia": "2026-10-05", "visitantes": 86, "pedidos": 14, "fat": 201.0}, {"dia": "2026-10-06", "visitantes": 88, "pedidos": 12, "fat": 178.0}, {"dia": "2026-10-07", "visitantes": 74, "pedidos": 11, "fat": 134.0}, {"dia": "2026-10-08", "visitantes": 80, "pedidos": 19, "fat": 230.0}, {"dia": "2026-10-09", "visitantes": 104, "pedidos": 20, "fat": 247.0}, {"dia": "2026-10-10", "visitantes": 113, "pedidos": 20, "fat": 312.0}, {"dia": "2026-10-11", "visitantes": 125, "pedidos": 18, "fat": 201.0}, {"dia": "2026-10-12", "visitantes": 90, "pedidos": 20, "fat": 221.0}, {"dia": "2026-10-13", "visitantes": 85, "pedidos": 13, "fat": 164.0}, {"dia": "2026-10-14", "visitantes": 90, "pedidos": 20, "fat": 277.0}, {"dia": "2026-10-15", "visitantes": 61, "pedidos": 4, "fat": 55.0}, {"dia": "2026-10-16", "visitantes": 99, "pedidos": 21, "fat": 326.0}, {"dia": "2026-10-17", "visitantes": 91, "pedidos": 15, "fat": 199.0}, {"dia": "2026-10-18", "visitantes": 97, "pedidos": 15, "fat": 282.0}, {"dia": "2026-10-19", "visitantes": 83, "pedidos": 16, "fat": 220.0}, {"dia": "2026-10-20", "visitantes": 83, "pedidos": 17, "fat": 216.0}, {"dia": "2026-10-21", "visitantes": 89, "pedidos": 12, "fat": 161.0}, {"dia": "2026-10-22", "visitantes": 87, "pedidos": 21, "fat": 287.0}, {"dia": "2026-10-23", "visitantes": 93, "pedidos": 18, "fat": 218.0}, {"dia": "2026-10-24", "visitantes": 95, "pedidos": 16, "fat": 260.0}, {"dia": "2026-10-25", "visitantes": 96, "pedidos": 16, "fat": 282.0}, {"dia": "2026-10-26", "visitantes": 58, "pedidos": 7, "fat": 74.0}, {"dia": "2026-10-27", "visitantes": 72, "pedidos": 9, "fat": 141.0}, {"dia": "2026-10-28", "visitantes": 67, "pedidos": 13, "fat": 159.0}, {"dia": "2026-10-29", "visitantes": 60, "pedidos": 18, "fat": 242.0}, {"dia": "2026-10-30", "visitantes": 92, "pedidos": 20, "fat": 259.0}, {"dia": "2026-10-31", "visitantes": 94, "pedidos": 14, "fat": 215.0}, {"dia": "2026-11-01", "visitantes": 107, "pedidos": 19, "fat": 269.0}, {"dia": "2026-11-02", "visitantes": 82, "pedidos": 12, "fat": 133.0}, {"dia": "2026-11-03", "visitantes": 60, "pedidos": 11, "fat": 158.0}, {"dia": "2026-11-04", "visitantes": 62, "pedidos": 8, "fat": 101.0}, {"dia": "2026-11-05", "visitantes": 70, "pedidos": 10, "fat": 126.0}, {"dia": "2026-11-06", "visitantes": 124, "pedidos": 20, "fat": 218.0}, {"dia": "2026-11-07", "visitantes": 116, "pedidos": 17, "fat": 217.0}, {"dia": "2026-11-08", "visitantes": 103, "pedidos": 21, "fat": 268.0}, {"dia": "2026-11-09", "visitantes": 80, "pedidos": 16, "fat": 223.0}, {"dia": "2026-11-10", "visitantes": 66, "pedidos": 10, "fat": 105.0}, {"dia": "2026-11-11", "visitantes": 65, "pedidos": 11, "fat": 150.0}, {"dia": "2026-11-12", "visitantes": 65, "pedidos": 10, "fat": 151.0}, {"dia": "2026-11-13", "visitantes": 101, "pedidos": 21, "fat": 263.0}, {"dia": "2026-11-14", "visitantes": 99, "pedidos": 18, "fat": 304.0}, {"dia": "2026-11-15", "visitantes": 121, "pedidos": 20, "fat": 273.0}, {"dia": "2026-11-16", "visitantes": 55, "pedidos": 9, "fat": 113.0}, {"dia": "2026-11-17", "visitantes": 81, "pedidos": 8, "fat": 95.0}, {"dia": "2026-11-18", "visitantes": 73, "pedidos": 13, "fat": 167.0}, {"dia": "2026-11-19", "visitantes": 74, "pedidos": 11, "fat": 83.0}, {"dia": "2026-11-20", "visitantes": 97, "pedidos": 12, "fat": 147.0}, {"dia": "2026-11-21", "visitantes": 94, "pedidos": 15, "fat": 169.0}, {"dia": "2026-11-22", "visitantes": 103, "pedidos": 16, "fat": 191.0}, {"dia": "2026-11-23", "visitantes": 74, "pedidos": 11, "fat": 190.0}, {"dia": "2026-11-24", "visitantes": 85, "pedidos": 18, "fat": 211.0}, {"dia": "2026-11-25", "visitantes": 90, "pedidos": 16, "fat": 214.0}, {"dia": "2026-11-26", "visitantes": 62, "pedidos": 7, "fat": 85.0}, {"dia": "2026-11-27", "visitantes": 105, "pedidos": 9, "fat": 118.0}, {"dia": "2026-11-28", "visitantes": 98, "pedidos": 16, "fat": 212.0}, {"dia": "2026-11-29", "visitantes": 120, "pedidos": 31, "fat": 479.0}, {"dia": "2026-11-30", "visitantes": 58, "pedidos": 9, "fat": 83.0}, {"dia": "2026-12-01", "visitantes": 83, "pedidos": 12, "fat": 162.0}, {"dia": "2026-12-02", "visitantes": 73, "pedidos": 13, "fat": 202.0}, {"dia": "2026-12-03", "visitantes": 70, "pedidos": 12, "fat": 126.0}, {"dia": "2026-12-04", "visitantes": 109, "pedidos": 12, "fat": 132.0}, {"dia": "2026-12-05", "visitantes": 100, "pedidos": 13, "fat": 196.0}, {"dia": "2026-12-06", "visitantes": 111, "pedidos": 16, "fat": 200.0}, {"dia": "2026-12-07", "visitantes": 82, "pedidos": 17, "fat": 196.0}, {"dia": "2026-12-08", "visitantes": 73, "pedidos": 15, "fat": 201.0}, {"dia": "2026-12-09", "visitantes": 79, "pedidos": 12, "fat": 165.0}, {"dia": "2026-12-10", "visitantes": 79, "pedidos": 15, "fat": 189.0}, {"dia": "2026-12-11", "visitantes": 112, "pedidos": 15, "fat": 220.0}, {"dia": "2026-12-12", "visitantes": 93, "pedidos": 14, "fat": 193.0}, {"dia": "2026-12-13", "visitantes": 92, "pedidos": 16, "fat": 192.0}, {"dia": "2026-12-14", "visitantes": 65, "pedidos": 12, "fat": 132.0}, {"dia": "2026-12-15", "visitantes": 55, "pedidos": 13, "fat": 199.0}, {"dia": "2026-12-16", "visitantes": 79, "pedidos": 13, "fat": 201.0}, {"dia": "2026-12-17", "visitantes": 60, "pedidos": 9, "fat": 148.0}, {"dia": "2026-12-18", "visitantes": 99, "pedidos": 21, "fat": 230.0}, {"dia": "2026-12-19", "visitantes": 121, "pedidos": 18, "fat": 217.0}, {"dia": "2026-12-20", "visitantes": 95, "pedidos": 9, "fat": 144.0}, {"dia": "2026-12-21", "visitantes": 69, "pedidos": 12, "fat": 233.0}, {"dia": "2026-12-22", "visitantes": 24, "pedidos": 2, "fat": 23.0}], "horas": {"visitas": [62, 66, 0, 0, 0, 0, 58, 110, 155, 232, 286, 400, 492, 338, 290, 345, 498, 581, 719, 842, 873, 730, 512, 185], "pedidos": [12, 9, 1, 0, 0, 0, 10, 19, 30, 47, 39, 72, 79, 65, 40, 61, 81, 87, 126, 150, 118, 116, 95, 39]}, "sabores": [{"id": "palha-ninho", "nome": "Ninho", "girou": 821, "ver_3d": 606, "recheio": 333, "mesa": 254, "add": 997, "vendidos": 686}, {"id": "empadao-frango", "nome": "Empadão de frango", "girou": 827, "ver_3d": 607, "recheio": 314, "mesa": 246, "add": 981, "vendidos": 650}, {"id": "palha-brigadeiro", "nome": "Brigadeiro", "girou": 618, "ver_3d": 464, "recheio": 251, "mesa": 201, "add": 803, "vendidos": 551}, {"id": "doce-brigadeiro", "nome": "Brigadeiro", "girou": 738, "ver_3d": 540, "recheio": 296, "mesa": 245, "add": 800, "vendidos": 520}, {"id": "pudim", "nome": "Pudim 140 ml", "girou": 598, "ver_3d": 417, "recheio": 216, "mesa": 190, "add": 775, "vendidos": 485}, {"id": "brigadeiro-colher", "nome": "Brigadeiro de colher", "girou": 525, "ver_3d": 371, "recheio": 192, "mesa": 161, "add": 650, "vendidos": 430}, {"id": "kibe-forno", "nome": "Kibe de forno", "girou": 514, "ver_3d": 378, "recheio": 219, "mesa": 160, "add": 613, "vendidos": 414}, {"id": "doce-casadinho", "nome": "Casadinho", "girou": 549, "ver_3d": 390, "recheio": 213, "mesa": 168, "add": 619, "vendidos": 395}, {"id": "doce-ninho", "nome": "Ninho", "girou": 289, "ver_3d": 207, "recheio": 112, "mesa": 93, "add": 372, "vendidos": 263}, {"id": "brownie-bites", "nome": "Brownie bites (6 un.)", "girou": 301, "ver_3d": 220, "recheio": 123, "mesa": 96, "add": 360, "vendidos": 231}], "origens": [{"nome": "instagram", "visitantes": 3858, "pedidos": 633}, {"nome": "whatsapp", "visitantes": 1911, "pedidos": 337}, {"nome": "direto", "visitantes": 930, "pedidos": 141}, {"nome": "google", "visitantes": 663, "pedidos": 115}, {"nome": "qrcode", "visitantes": 412, "pedidos": 70}], "dispositivos": [{"nome": "Android", "visitantes": 3941, "pedidos": 658}, {"nome": "iPhone", "visitantes": 3233, "pedidos": 543}, {"nome": "Computador", "visitantes": 600, "pedidos": 95}], "mesa": {"ar": 1293, "sem_ar": 521, "alerta_sem_ar": 521, "camera_simples": 311, "fotos": 86}, "combos": {"sugestao_vista": 1413, "sugestao_aceita": 461, "montados": {"3": 400, "6": 61}}, "abandonados": {"carrinhos": 925, "valor": 20650.0, "sabores": [{"nome": "Empadão de frango", "qtd": 395}, {"nome": "Ninho", "qtd": 388}, {"nome": "Brigadeiro", "qtd": 336}, {"nome": "Pudim 140 ml", "qtd": 334}, {"nome": "Brigadeiro", "qtd": 300}, {"nome": "Casadinho", "qtd": 261}, {"nome": "Brigadeiro de colher", "qtd": 252}, {"nome": "Kibe de forno", "qtd": 228}, {"nome": "Brownie bites (6 un.)", "qtd": 150}, {"nome": "Ninho", "qtd": 138}]}, "pedidos": [{"quando": "22/12 14:42", "ts": 1797961361.0, "nome": "Karina", "itens": "2× Ninho, 1× Brigadeiro de colher", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "22/12 12:09", "ts": 1797952160.0, "nome": "Sabrina", "itens": "1× Brigadeiro, 1× Casadinho, 1× Ninho", "preco": "", "total": 10.0, "n": 3, "receber": "Retirada", "pagamento": "Dinheiro", "origem": "direto"}, {"quando": "21/12 22:46", "ts": 1797903982.0, "nome": "Otávio", "itens": "1× Brownie bites (6 un.), 1× Empadão de frango, 1× Brigadeiro", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "21/12 21:50", "ts": 1797900616.0, "nome": "Eduarda", "itens": "2× Ninho, 1× Brigadeiro", "preco": "", "total": 10.0, "n": 3, "receber": "Retirada", "pagamento": "Pix", "origem": "qrcode"}, {"quando": "21/12 21:43", "ts": 1797900206.0, "nome": "Bruna", "itens": "2× Brigadeiro, 1× Kibe de forno, 2× Empadão de frango, 1× Casadinho", "preco": "", "total": 15.0, "n": 6, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "21/12 20:36", "ts": 1797896175.0, "nome": "Otávio", "itens": "3× Casadinho, 4× Ninho, 3× Brigadeiro, 1× Empadão de frango, 2× Brigadeiro de colher, 3× Kibe de forno, 2× Pudim 140 ml, 1× Brigadeiro, 1× Ninho", "preco": "", "total": 50.0, "n": 20, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 19:42", "ts": 1797892976.0, "nome": "Natália", "itens": "1× Empadão de frango", "preco": "", "total": 15.0, "n": 1, "receber": "Entrega", "pagamento": "Pix", "origem": "qrcode"}, {"quando": "21/12 17:28", "ts": 1797884910.0, "nome": "Helena", "itens": "1× Brownie bites (6 un.), 2× Empadão de frango", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "direto"}, {"quando": "21/12 15:27", "ts": 1797877638.0, "nome": "Otávio", "itens": "1× Ninho, 1× Pudim 140 ml, 1× Empadão de frango, 1× Ninho", "preco": "", "total": 10.0, "n": 4, "receber": "Entrega", "pagamento": "Cartão", "origem": "whatsapp"}, {"quando": "21/12 12:58", "ts": 1797868684.0, "nome": "Carla", "itens": "1× Ninho", "preco": "", "total": 3.0, "n": 1, "receber": "Retirada", "pagamento": "Pix", "origem": "instagram"}, {"quando": "21/12 12:53", "ts": 1797868408.0, "nome": "Júlia", "itens": "3× Empadão de frango, 4× Kibe de forno, 3× Brigadeiro, 2× Casadinho, 1× Pudim 140 ml, 3× Ninho, 2× Brigadeiro, 2× Ninho", "preco": "", "total": 50.0, "n": 20, "receber": "Entrega", "pagamento": "Pix", "origem": "direto"}, {"quando": "21/12 11:50", "ts": 1797864605.0, "nome": "Eduarda", "itens": "1× Ninho, 1× Brigadeiro, 1× Pudim 140 ml, 1× Empadão de frango", "preco": "", "total": 10.0, "n": 4, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "21/12 09:09", "ts": 1797854998.0, "nome": "Fernanda", "itens": "1× Brownie bites (6 un.), 1× Ninho", "preco": "", "total": 5.0, "n": 2, "receber": "Retirada", "pagamento": "Pix", "origem": "direto"}, {"quando": "21/12 06:46", "ts": 1797846376.0, "nome": "Bruna", "itens": "2× Empadão de frango, 2× Brigadeiro de colher, 1× Pudim 140 ml, 1× Ninho, 1× Brigadeiro, 1× Kibe de forno, 1× Casadinho, 1× Brigadeiro", "preco": "", "total": 25.0, "n": 10, "receber": "Retirada", "pagamento": "Dinheiro", "origem": "instagram"}, {"quando": "20/12 22:05", "ts": 1797815140.0, "nome": "Ana", "itens": "1× Brigadeiro de colher, 2× Kibe de forno, 1× Ninho, 1× Pudim 140 ml, 1× Brigadeiro", "preco": "", "total": 15.0, "n": 6, "receber": "Entrega", "pagamento": "Dinheiro", "origem": "direto"}, {"quando": "20/12 21:28", "ts": 1797812880.0, "nome": "Thiago", "itens": "2× Kibe de forno, 1× Brigadeiro, 1× Empadão de frango, 1× Brownie bites (6 un.), 1× Ninho", "preco": "", "total": 15.0, "n": 6, "receber": "Entrega", "pagamento": "Cartão", "origem": "instagram"}, {"quando": "20/12 19:38", "ts": 1797806325.0, "nome": "Otávio", "itens": "1× Pudim 140 ml, 2× Brigadeiro", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "google"}, {"quando": "20/12 19:20", "ts": 1797805204.0, "nome": "Igor", "itens": "1× Ninho, 1× Brigadeiro de colher, 1× Pudim 140 ml", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "20/12 18:06", "ts": 1797800767.0, "nome": "Diego", "itens": "1× Brigadeiro, 1× Ninho, 1× Brigadeiro de colher, 1× Empadão de frango, 1× Kibe de forno, 1× Brownie bites (6 un.)", "preco": "", "total": 15.0, "n": 6, "receber": "Entrega", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "20/12 16:39", "ts": 1797795597.0, "nome": "Carla", "itens": "1× Brownie bites (6 un.), 1× Brigadeiro, 1× Pudim 140 ml, 1× Empadão de frango, 1× Brigadeiro, 1× Casadinho", "preco": "", "total": 15.0, "n": 6, "receber": "Retirada", "pagamento": "Cartão", "origem": "instagram"}, {"quando": "20/12 16:08", "ts": 1797793711.0, "nome": "Thiago", "itens": "2× Ninho, 4× Casadinho, 2× Empadão de frango, 1× Brigadeiro de colher, 1× Ninho", "preco": "", "total": 25.0, "n": 10, "receber": "Retirada", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "20/12 11:36", "ts": 1797777378.0, "nome": "Júlia", "itens": "1× Ninho, 1× Ninho, 1× Pudim 140 ml", "preco": "", "total": 13.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "qrcode"}, {"quando": "20/12 09:28", "ts": 1797769730.0, "nome": "Eduarda", "itens": "2× Empadão de frango, 1× Brigadeiro", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "19/12 23:15", "ts": 1797732913.0, "nome": "Bruna", "itens": "1× Pudim 140 ml", "preco": "", "total": 8.0, "n": 1, "receber": "Entrega", "pagamento": "Pix", "origem": "whatsapp"}, {"quando": "19/12 22:33", "ts": 1797730423.0, "nome": "Carla", "itens": "1× Kibe de forno", "preco": "", "total": 14.0, "n": 1, "receber": "Retirada", "pagamento": "Cartão", "origem": "instagram"}, {"quando": "19/12 22:19", "ts": 1797729583.0, "nome": "Thiago", "itens": "1× Brigadeiro, 1× Brigadeiro", "preco": "", "total": 5.0, "n": 2, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "19/12 22:00", "ts": 1797728422.0, "nome": "Karina", "itens": "1× Brigadeiro", "preco": "", "total": 5.0, "n": 1, "receber": "Retirada", "pagamento": "Cartão", "origem": "instagram"}, {"quando": "19/12 21:51", "ts": 1797727869.0, "nome": "Karina", "itens": "1× Casadinho", "preco": "", "total": 3.0, "n": 1, "receber": "Retirada", "pagamento": "Pix", "origem": "direto"}, {"quando": "19/12 21:25", "ts": 1797726359.0, "nome": "Rafael", "itens": "1× Brigadeiro, 2× Pudim 140 ml, 1× Ninho", "preco": "", "total": 10.0, "n": 4, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}, {"quando": "19/12 21:02", "ts": 1797724970.0, "nome": "Bruna", "itens": "1× Ninho, 1× Empadão de frango, 1× Brigadeiro de colher", "preco": "", "total": 20.0, "n": 3, "receber": "Entrega", "pagamento": "Pix", "origem": "instagram"}]}},CATS=[{"id": "sobremesas", "nome": "Sobremesas", "curto": "Sobremesas", "emoji": "🍮", "prefixo": ""}, {"id": "palha", "nome": "Palha italiana", "curto": "Palha italiana", "emoji": "🍫", "prefixo": "Palha italiana de"}, {"id": "docinhos", "nome": "Docinhos", "curto": "Docinhos", "emoji": "🍬", "prefixo": "Docinho"}, {"id": "salgados", "nome": "Salgados", "curto": "Salgados", "emoji": "🥧", "prefixo": ""}],PROD=[{"id": "pudim", "cat": "sobremesas", "nome": "Pudim 140 ml", "desc": "Pudim no potinho de 140 ml.", "preco": 8.0, "modelo": null, "promo": null, "esgotado": false, "oculto": false, "foto": null}, {"id": "brigadeiro-colher", "cat": "sobremesas", "nome": "Brigadeiro de colher", "desc": "Brigadeiro cremoso para comer de colher.", "preco": 8.0, "modelo": null, "promo": null, "esgotado": false, "oculto": false, "foto": null}, {"id": "brownie-bites", "cat": "sobremesas", "nome": "Brownie bites (6 un.)", "desc": "Caixinha com 6 mini brownies.", "preco": 8.0, "modelo": null, "promo": null, "esgotado": false, "oculto": false, "foto": null}, {"id": "palha-ninho", "cat": "palha", "nome": "Ninho", "desc": "Palha italiana de leite Ninho.", "preco": 5.0, "modelo": null, "promo": null, "esgotado": false, "oculto": false, "foto": null}, {"id": "palha-brigadeiro", "cat": "palha", "nome": "Brigadeiro", "desc": "Palha italiana de brigadeiro.", "preco": 5.0, "modelo": null, "promo": null, "esgotado": false, "oculto": false, "foto": null}, {"id": "doce-ninho", "cat": "docinhos", "nome": "Ninho", "desc": "Docinho de leite Ninho.", "preco": 3.0, "modelo": null, "promo": null, "esgotado": false, "oculto": false, "foto": null}, {"id": "doce-brigadeiro", "cat": "docinhos", "nome": "Brigadeiro", "desc": "Brigadeiro tradicional.", "preco": 3.0, "modelo": null, "promo": null, "esgotado": false, "oculto": false, "foto": null}, {"id": "doce-casadinho", "cat": "docinhos", "nome": "Casadinho", "desc": "Docinho casadinho (branco e preto).", "preco": 3.0, "modelo": null, "promo": null, "esgotado": false, "oculto": false, "foto": null}, {"id": "kibe-forno", "cat": "salgados", "nome": "Kibe de forno", "desc": "Kibe de forno.", "preco": 14.0, "modelo": null, "promo": null, "esgotado": false, "oculto": false, "foto": null}, {"id": "empadao-frango", "cat": "salgados", "nome": "Empadão de frango", "desc": "Empadão de frango.", "preco": 15.0, "modelo": null, "promo": null, "esgotado": false, "oculto": false, "foto": null}],CFG0={"aberta": true, "aviso": "Estamos fechados no momento. Volte mais tarde!", "frete": {"ativo": false, "faixas": [{"ate": 2, "valor": 2}, {"ate": 5, "valor": 5}, {"ate": 8, "valor": 10}], "max_km": 8, "gratis_acima": null, "origem": {"lat": -23.542155, "lng": -46.9445313, "texto": "CEP 06694-380 – Jardim São Carlos, Itapevi"}}};
+const get=k=>{try{return JSON.parse(localStorage.getItem(K+k)||'null');}catch(e){return null;}};
+const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v));return true;}catch(e){return false;}};
+const J=(o,st)=>Promise.resolve(new Response(JSON.stringify(o),{status:st||200,headers:{'Content-Type':'application/json'}}));
+const _f=window.fetch.bind(window);
+function limpa(l){if(!Array.isArray(l)||!l.length)throw 'lista de produtos inválida';const ids=new Set();
+  return l.map(x=>{const nome=String(x.nome||'').trim().slice(0,40);if(!nome)throw 'todo produto precisa de nome';
+    if(!(x.preco>0&&x.preco<1000))throw 'preço inválido em '+nome;
+    if(x.promo!=null&&!(x.promo>0&&x.promo<x.preco))throw 'o preço da promoção de '+nome+' precisa ser menor que o preço normal';
+    if(ids.has(x.id))throw 'código de produto repetido';ids.add(x.id);
+    return {id:x.id,nome,desc:String(x.desc||'').slice(0,200),preco:Math.round(x.preco*100)/100,promo:x.promo!=null?Math.round(x.promo*100)/100:null,
+      esgotado:!!x.esgotado,oculto:!!x.oculto,modelo:null,foto:typeof x.foto==='string'&&x.foto.startsWith('data:image/')?x.foto:null,cat:CATS.some(c=>c.id===x.cat)?x.cat:''};});}
+async function viacep(cep){cep=String(cep).replace(/\D/g,'');try{const d=await (await _f('https://viacep.com.br/ws/'+cep+'/json/')).json();
+  return d.erro?{erro:'CEP não encontrado'}:{cep,rua:d.logradouro||'',bairro:d.bairro||'',cidade:d.localidade||'',uf:d.uf||''};}catch(e){return {erro:'sem internet'};}}
+async function acha(e){const cep=String(e.cep||'').replace(/\D/g,'');const texto=[[e.rua,e.numero].filter(Boolean).join(', '),e.bairro,e.cidade].filter(Boolean).join(' – ');
+  if(cep.length===8){try{const d=await (await _f('https://cep.awesomeapi.com.br/json/'+cep)).json();const lat=parseFloat(d.lat),lng=parseFloat(d.lng);
+    if(isFinite(lat)&&isFinite(lng))return {lat,lng,texto,preciso:false};}catch(err){}}
+  try{const q=encodeURIComponent([[e.rua,e.numero].filter(Boolean).join(' '),e.cidade,e.uf].filter(Boolean).join(', '));
+    const r=await (await _f('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q='+q)).json();
+    if(r&&r[0])return {lat:+r[0].lat,lng:+r[0].lon,texto,preciso:true};}catch(err){}
+  return {erro:'Endereço não encontrado. Confira a rua e o número.'};}
+window.fetch=async function(u,o){const s=String(u),m=((o&&o.method)||'GET').toUpperCase();let b={};try{b=JSON.parse((o&&o.body)||'{}');}catch(e){}
+  if(s.startsWith('/api/stats')){const p=new URL(s,location.href).searchParams.get('p')||'7';return J(STATS[p]||STATS['7']);}
+  if(s.startsWith('/api/cardapio')){
+    if(m==='POST'){let l;try{l=limpa(b.sabores);}catch(err){return J({erro:String(err)},400);}
+      const d={sabores:l,atualizado:Math.floor(Date.now()/1000)};if(!put('cat',d))return J({erro:'A prévia ficou sem espaço para tantas fotos neste aparelho. Use fotos menores ou menos fotos.'},400);return J(d);}
+    return J({...(get('cat')||{sabores:PROD,atualizado:0}),categorias:CATS});}
+  if(s.startsWith('/api/foto'))return J({url:b.data});
+  if(s.startsWith('/api/loja')){
+    if(m==='POST'){if(b.geocodificar)return J(await acha(b.geocodificar));
+      const f=b.frete||{};if(f.ativo&&!(f.faixas&&f.faixas.length))return J({erro:'coloque pelo menos uma faixa de frete'},400);
+      if(f.ativo&&!f.origem)return J({erro:'confirme o endereço de onde sai a entrega'},400);
+      const fx=(f.faixas||[]).slice().sort((a,c)=>a.ate-c.ate);
+      const d={aberta:b.aberta!==false,aviso:String(b.aviso||CFG0.aviso).slice(0,160),frete:{ativo:!!f.ativo,origem:f.origem||null,faixas:fx,max_km:f.max_km||(fx.length?fx[fx.length-1].ate:5),gratis_acima:f.gratis_acima||null}};
+      put('cfg',d);return J(d);}
+    return J({...(get('cfg')||CFG0),mapa:null,google:false});}
+  if(s.startsWith('/api/cep'))return J(await viacep(new URL(s,location.href).searchParams.get('cep')));
+  return _f(u,o);};
+})();
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const BRL=v=>'R$ '+(+v||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const N=v=>(+v||0).toLocaleString('pt-BR');
+const pl=(n,a,b)=>N(n)+' '+((+n)===1?a:b);
+const P=(a,b)=>b?Math.round(a/b*1000)/10:0;
+const ORIG={instagram:'📸 Instagram',whatsapp:'💬 WhatsApp',google:'🔎 Google',facebook:'👍 Facebook',qrcode:'🔳 QR Code',direto:'🔗 Link direto / outros'};
+const DISP={iPhone:'🍎 iPhone',Android:'🤖 Android',Computador:'💻 Computador',outro:'❓ Outro'};
+let per='7',demo=false,data=null,sabKey='vendidos',pedAll=false;
+
+/* ---------- tooltip ---------- */
+const tip=$('tip');
+function showTip(html,x,y){tip.innerHTML=html;tip.classList.add('show');const w=tip.offsetWidth,h=tip.offsetHeight;
+  let l=x+12,t=y-h-12;if(l+w>innerWidth-8)l=x-w-12;if(t<8)t=y+16;tip.style.left=l+'px';tip.style.top=t+'px';}
+function hideTip(){tip.classList.remove('show');}
+document.addEventListener('scroll',hideTip,{passive:true});
+
+/* ---------- gráfico de barras (SVG) ---------- */
+function barChart(el,labels,values,opts={}){
+  const W=Math.max(300,Math.round(el.clientWidth||640)),H=opts.h||(W<500?190:220),pl=36,pr=8,pt=14,pb=26,cw=W-pl-pr,ch=H-pt-pb,n=values.length;
+  const max=Math.max(1,...values);const step=niceStep(max);const top=Math.ceil(max/step)*step||1;
+  const gap=n>20?2:Math.min(10,cw/n*.25),bw=Math.max(2,(cw-gap*(n-1))/n);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.aria||''}">`;
+  for(let v=0;v<=top;v+=step){const y=pt+ch-(v/top)*ch;s+=`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text class="ax" x="${pl-6}" y="${y+3}" text-anchor="end">${opts.fmtAx?opts.fmtAx(v):N(v)}</text>`;}
+  const every=Math.ceil(n/Math.min(opts.maxLabels||10,Math.floor(W/48)));
+  const topIdx=values.indexOf(max);
+  values.forEach((v,i)=>{const x=pl+i*(bw+gap),h=(v/top)*ch,y=pt+ch-h,r=Math.min(4,bw/2,h);
+    s+=`<rect class="hit" data-i="${i}" x="${x-gap/2}" y="${pt}" width="${bw+gap}" height="${ch}"/>`;
+    s+=h>0?`<path class="bar-m${opts.highlight&&i===topIdx?' top':''}" data-b="${i}" d="M${x},${pt+ch}V${y+r}Q${x},${y} ${x+r},${y}H${x+bw-r}Q${x+bw},${y} ${x+bw},${y+r}V${pt+ch}Z"/>`:'';
+    if(i%every===0||i===n-1&&n<=12)s+=`<text class="ax" x="${x+bw/2}" y="${H-8}" text-anchor="middle">${labels[i]}</text>`;});
+  s+='</svg>';el.innerHTML=s;
+  el.querySelectorAll('.hit').forEach(r=>{const i=+r.dataset.i;const f=e=>{const p=e.touches?e.touches[0]:e;
+      el.querySelectorAll('.bar-m').forEach(b=>b.classList.toggle('hov',+b.dataset.b===i));showTip(opts.tip(i),p.clientX,p.clientY);};
+    r.addEventListener('mousemove',f);r.addEventListener('touchstart',f,{passive:true});
+    r.addEventListener('mouseleave',()=>{hideTip();el.querySelectorAll('.bar-m').forEach(b=>b.classList.remove('hov'));});});
+}
+function niceStep(max){const raw=max/4;const p=Math.pow(10,Math.floor(Math.log10(raw||1)));const m=raw/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p;}
+const dLabel=iso=>{const [y,m,d]=iso.split('-');return `${d}/${m}`;};
+const wd=iso=>['dom','seg','ter','qua','qui','sex','sáb'][new Date(iso+'T12:00:00').getDay()];
+
+/* ---------- render ---------- */
+function render(d){
+  const k=d.kpi;
+  $('kpis').innerHTML=[
+    ['hero','💰 Faturamento estimado',BRL(k.faturamento),pl(k.pedidos,'pedido','pedidos')],
+    ['','🛒 Pedidos enviados',N(k.pedidos),'cliques em "Enviar no WhatsApp"'],
+    ['','👥 Visitantes',N(k.visitantes),pl(k.visitas,'visita','visitas')],
+    ['','🎯 Conversão',String(k.conversao).replace('.',',')+'%','visitantes que pediram'],
+    ['','🧾 Ticket médio',BRL(k.ticket),'por pedido'],
+    ['','🍮 Itens pedidos',N(k.cookies),k.pedidos?`${(k.cookies/k.pedidos).toFixed(1).replace('.',',')} por pedido`:'—'],
+  ].map(([c,l,v,s])=>`<div class="card kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  const f0=d.funil[0].n||0;
+  $('funil').innerHTML=d.funil.map((e,i)=>{const prev=i?d.funil[i-1].n:0;
+    return `<div class="fr"><div class="t">${e.etapa}</div><div class="n">${N(e.n)}<small>${P(e.n,f0).toString().replace('.',',')}%</small></div><div class="track"><i style="width:${f0?Math.max(e.n?2:0,e.n/f0*100):0}%"></i></div>${i&&prev?`<div class="drop">${P(e.n,prev).toString().replace('.',',')}% de quem estava na etapa anterior</div>`:''}</div>`;}).join('');
+
+  const c=d.combos,ab=d.abandonados,mont=Object.values(c.montados).reduce((a,b)=>a+b,0);
+  if(SEM_COMBO){const h=$('combos').closest('.card');h.querySelector('h2').textContent='Carrinhos';h.querySelector('.sub').textContent='Quem montou o pedido e não enviou.';}
+  $('combos').innerHTML=(SEM_COMBO?'':`<div><b>${N(c.sugestao_vista)}</b><span>vezes que a sugestão de promoção apareceu</span></div>
+    <div><b>${P(c.sugestao_aceita,c.sugestao_vista).toString().replace('.',',')}%</b><span>aceitaram a sugestão (${N(c.sugestao_aceita)})</span></div>`)+`
+    <div><b>${N(ab.carrinhos)}</b><span>carrinhos abandonados</span></div>
+    <div><b>${BRL(ab.valor)}</b><span>deixados nos carrinhos${SEM_COMBO?'':' (preço avulso)'}</span></div>`;
+  $('aband').innerHTML=ab.sabores.length?`<div class="sub" style="margin:0 0 6px">Mais deixados no carrinho:</div><div class="lst">${ab.sabores.slice(0,4).map(s=>`<div class="li"><span class="a">${s.nome}</span><span class="b">${N(s.qtd)}</span></div>`).join('')}</div>`:'';
+
+  const dias=d.dias,lab=dias.map(x=>dLabel(x.dia));
+  const vis=dias.map(x=>x.visitantes),ped=dias.map(x=>x.pedidos);
+  $('visSub').textContent=`Total no período: ${N(vis.reduce((a,b)=>a+b,0))} • melhor dia: ${dias.length?dLabel(dias[vis.indexOf(Math.max(...vis))].dia):'—'}`;
+  $('pedSub').textContent=`Total: ${pl(ped.reduce((a,b)=>a+b,0),'pedido','pedidos')} • ${BRL(dias.reduce((a,b)=>a+b.fat,0))}`;
+  if(dias.length===1){
+    $('chVis').innerHTML=`<div class="empty">Escolha 7 dias ou mais para ver a evolução por dia.</div>`;$('chPed').innerHTML=$('chVis').innerHTML;
+  }else{
+    barChart($('chVis'),lab,vis,{aria:'Visitantes por dia',highlight:true,tip:i=>`<b>${wd(dias[i].dia)}, ${lab[i]}</b><br>${N(vis[i])} visitantes`});
+    barChart($('chPed'),lab,ped,{aria:'Pedidos por dia',highlight:true,tip:i=>`<b>${wd(dias[i].dia)}, ${lab[i]}</b><br>${N(ped[i])} pedidos<br>${BRL(dias[i].fat)}`});
+  }
+  const hv=d.horas.visitas,hp=d.horas.pedidos,hmax=hv.indexOf(Math.max(...hv));
+  $('horaSub').innerHTML=Math.max(...hv)?`Pico às <b>${hmax}h</b>. Bom horário para postar e anunciar.`:'Quando as pessoas mais abrem o cardápio.';
+  barChart($('chHora'),hv.map((_,i)=>i+'h'),hv,{h:200,maxLabels:8,aria:'Visitas por hora',highlight:true,tip:i=>`<b>${i}h às ${i+1}h</b><br>${N(hv[i])} visitas<br>${N(hp[i])} pedidos`});
+
+  renderRank();
+  const S=d.sabores;
+  $('tblSab').innerHTML=`<tr><th>Sabor</th><th>Pedidos</th><th>Adicionados</th><th>3D</th><th>Recheio</th><th>Na mesa</th><th>Girou</th></tr>`+
+    S.map(s=>`<tr><td>${s.nome}</td><td>${N(s.vendidos)}</td><td>${N(s.add)}</td><td>${N(s.ver_3d)}</td><td>${N(s.recheio)}</td><td>${N(s.mesa)}</td><td>${N(s.girou)}</td></tr>`).join('');
+
+  const lst=(arr,map)=>{const mx=Math.max(1,...arr.map(x=>x.visitantes));
+    return arr.length?arr.map(o=>`<div class="li"><span class="a">${map[o.nome]||o.nome}</span><span class="b">${N(o.visitantes)}</span>
+      <div class="tr"><i style="width:${o.visitantes/mx*100}%"></i></div><span class="c">${pl(o.pedidos,'pedido','pedidos')} • <span class="pill">${P(o.pedidos,o.visitantes).toString().replace('.',',')}% convertem</span></span></div>`).join(''):'<div class="empty">Sem dados no período.</div>';};
+  $('origens').innerHTML=lst(d.origens,ORIG);
+  $('disps').innerHTML=lst(d.dispositivos,DISP);
+  const m=d.mesa;
+  $('mesa').innerHTML=`<div><b>${N(m.ar)}</b><span>viram o cookie na mesa com realidade aumentada</span></div>
+    <div><b>${N(m.camera_simples)}</b><span>usaram a câmera simples (celular sem RA)</span></div>
+    <div><b>${N(m.alerta_sem_ar)}</b><span>tentaram, mas o celular não tem RA</span></div>
+    <div><b>${N(m.fotos)}</b><span>fotos tiradas com o cookie</span></div>`;
+
+  const lim=pedAll?d.pedidos.length:8;
+  $('peds').innerHTML=d.pedidos.length?d.pedidos.slice(0,lim).map(p=>`<div class="ped"><span class="w">${p.nome} <span style="color:var(--muted);font-weight:600;font-size:12px">• ${p.quando}</span></span><span class="t">${BRL(p.total)}</span>
+    <span class="i">${p.itens||'—'}</span><span class="m">${[p.receber,p.pagamento,ORIG[p.origem]||p.origem].filter(Boolean).join(' • ')}</span></div>`).join('')+(d.pedidos.length>lim?`<button id="maisPed" style="margin-top:10px;width:100%;border:0;background:#f5eeea;color:var(--choc);font:700 13px inherit;font-family:inherit;padding:11px;border-radius:12px;cursor:pointer">Ver mais pedidos</button>`:''):'<div class="empty">Nenhum pedido no período ainda.</div>';
+  if($('maisPed'))$('maisPed').onclick=()=>{pedAll=true;render(data);};
+
+  $('upd').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' • atualiza sozinho a cada minuto';
+}
+function renderRank(){
+  if(!data)return;
+  const S=[...data.sabores].sort((a,b)=>b[sabKey]-a[sabKey]);const mx=Math.max(1,...S.map(s=>s[sabKey]));
+  const un=v=>({vendidos:['pedido','pedidos'],add:['adicionado','adicionados'],ver_3d:['abertura','aberturas'],mesa:['vez','vezes'],girou:['vez','vezes']}[sabKey])[v===1?0:1];
+  $('rank').innerHTML=S.map((s,i)=>`<div class="rk"><span class="p">${i+1}</span><span class="nm">${s.nome}</span><span class="vv">${N(s[sabKey])} <span style="color:var(--muted);font-weight:600;font-size:11.5px">${un(s[sabKey])}</span></span><div class="tr"><i style="width:${s[sabKey]/mx*100}%"></i></div></div>`).join('');
+}
+$('segSab').onclick=e=>{const b=e.target.closest('button');if(!b)return;sabKey=b.dataset.k;[...$('segSab').children].forEach(x=>x.classList.toggle('on',x===b));renderRank();};
+
+/* ---------- dados ---------- */
+async function load(){
+  $('app').classList.add('loading');
+  try{
+    const r=await fetch(`/api/stats?p=${per}${demo?'&demo=1':''}`,{cache:'no-store'});
+    if(r.status===401){location.href='/painel';return;}
+    data=await r.json();render(data);
+  }catch(e){$('upd').textContent='Não foi possível carregar. Verifique a internet.';}
+  $('app').classList.remove('loading');
+}
+$('filters').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;per=b.dataset.p;
+  document.querySelectorAll('#filters button[data-p]').forEach(x=>x.classList.toggle('on',x===b));load();};
+$('demo').onchange=e=>{demo=e.target.checked;$('banner').classList.toggle('show',demo);load();};
+$('refresh').onclick=load;
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>data&&render(data),200);});
+setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('modo-ed'))load();},60000);
+load();
+
+/* ================= Meu cardápio (editor) ================= */
+const SEM_COMBO=/*SEM_COMBO*/false;
+let cat=null,catOrig='',abrir=null,trocaIdx=-1,CATS=[];
+const catDe=id=>CATS.find(c=>c.id===id);
+const catOpts=v=>CATS.map(c=>`<option value="${esc(c.id)}"${c.id===v?' selected':''}>${esc(c.emoji||'')} ${esc(c.nome)}</option>`).join('')+(v&&!catDe(v)||!v?`<option value=""${!v||!catDe(v)?' selected':''}>Outros</option>`:'');
+function ordemTela(){if(!CATS.length)return cat.map((p,i)=>i);const o=[];CATS.forEach(c=>cat.forEach((p,i)=>{if(p.cat===c.id)o.push(i);}));cat.forEach((p,i)=>{if(!catDe(p.cat))o.push(i);});return o;}
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pnum=v=>{if(v===null||v===undefined)return NaN;const s=String(v).replace(/[^0-9,.]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'');return parseFloat(s.replace(',','.'));};
+const vstr=v=>v==null?'':(+v).toFixed(2).replace('.',',');
+const thumb=p=>p.modelo?`/capa/${p.modelo}.jpg`:p.foto||'';
+function sujo(){return JSON.stringify(cat)!==catOrig;}
+function barra(msg,err){const b=$('saveBar');const d=sujo();b.classList.toggle('show',d||!!msg);
+  $('saveMsg').textContent=msg||'Você tem alterações não salvas';$('saveMsg').classList.toggle('err',!!err);
+  $('salvar').disabled=!d;$('desfazer').style.display=d?'':'none';}
+function edRender(){
+  if(!cat){$('edLista').innerHTML='<div class="empty">Carregando…</div>';return;}
+  const ord=ordemTela();let ultCat=null;
+  $('edLista').innerHTML=ord.map((i,pos)=>{const p=cat[i],im=thumb(p);
+    let cab='';if(CATS.length){const c=catDe(p.cat)||{id:'',nome:'Outros',emoji:'🧁'};if(c.id!==ultCat){ultCat=c.id;const n=cat.filter(x=>(catDe(x.cat)?x.cat:'')===c.id).length;cab=`<div class="cath">${esc(c.emoji||'')} ${esc(c.nome)} <small>${n} ${n>1?'produtos':'produto'}</small></div>`;}}
+    const mesmo=j=>j>=0&&j<cat.length&&(!CATS.length||(catDe(cat[j].cat)?cat[j].cat:'')===(catDe(p.cat)?p.cat:''));const pi=ord[pos-1],ni=ord[pos+1];
+    return cab+`<div class="prod${p.oculto?' off':''}" data-i="${i}">
+    <div class="pr1">
+      <div class="im" style="${im?`background-image:url('${esc(im)}')`:''}">${p.modelo?'<i>3D</i>':''}${!im?`<span style="display:flex;height:100%;align-items:center;justify-content:center;font-size:24px">${esc((catDe(p.cat)||{}).emoji||'🍮')}</span>`:''}</div>
+      <div><b>${esc(p.nome)}</b><div class="pp">${p.promo?`<s>${BRL(p.preco)}</s>${BRL(p.promo)}`:BRL(p.preco)}</div>
+        <div class="st">${p.promo?'<span class="chip pr">Promoção</span>':''}${p.esgotado?'<span class="chip es">Esgotado</span>':''}${p.oculto?'<span class="chip oc">Escondido</span>':''}</div></div>
+      <div class="ord"><button data-a="up" data-j="${pi??-1}" ${pi!==undefined&&mesmo(pi)?'':'disabled'} aria-label="Subir">▲</button><button data-a="down" data-j="${ni??-1}" ${ni!==undefined&&mesmo(ni)?'':'disabled'} aria-label="Descer">▼</button></div>
+    </div>
+    <div class="sw">
+      <label><input type="checkbox" data-a="esg" ${p.esgotado?'checked':''}>Esgotado</label>
+      <label><input type="checkbox" data-a="pro" ${p.promo!=null||abrir==='pro'+i?'checked':''}>Promoção</label>
+      <label><input type="checkbox" data-a="vis" ${p.oculto?'':'checked'}>Aparece</label>
+    </div>
+    <div class="promo${p.promo!=null||abrir==='pro'+i?' show':''}"><span>De ${BRL(p.preco)} por R$</span><input data-a="promo" inputmode="decimal" placeholder="0,00" value="${vstr(p.promo)}"></div>
+    <button class="lnk" data-a="mais">${abrir==='m'+i?'▴ Fechar edição':'✏️ Editar nome, preço e descrição'}</button>
+    <div class="more${abrir==='m'+i?' show':''}">
+      <label class="f"><span>Nome</span><input data-a="nome" maxlength="40" value="${esc(p.nome)}"></label>
+      <label class="f"><span>Descrição</span><textarea data-a="desc" maxlength="200">${esc(p.desc)}</textarea></label>
+      <label class="f"><span>Preço normal (R$)</span><input data-a="preco" inputmode="decimal" value="${vstr(p.preco)}"></label>
+      ${CATS.length?`<label class="f"><span>Categoria</span><select data-a="cat">${catOpts(p.cat)}</select></label>`:''}
+      ${p.modelo?'':`<div class="row2" style="margin-top:10px"><button class="bt light" data-a="foto">📷 Trocar foto</button><button class="bt red" data-a="del">Excluir produto</button></div>`}
+    </div></div>`;}).join('');
+  barra();
+}
+async function edLoad(){
+  try{const r=await fetch('/api/cardapio',{cache:'no-store'});const d=await r.json();CATS=Array.isArray(d.categorias)?d.categorias:[];cat=d.sabores.map(p=>({...p}));catOrig=JSON.stringify(cat);}
+  catch(e){$('edLista').innerHTML='<div class="empty">Não foi possível carregar o cardápio. Verifique a internet.</div>';return;}
+  edRender();
+}
+$('edLista').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
+  const i=+b.closest('.prod').dataset.i,a=b.dataset.a;
+  if(a==='up'||a==='down'){const j=+b.dataset.j;if(!(j>=0&&j<cat.length))return;[cat[j],cat[i]]=[cat[i],cat[j]];abrir=null;}
+  else if(a==='mais'){abrir=abrir==='m'+i?null:'m'+i;}
+  else if(a==='del'){if(!confirmar(`Excluir "${cat[i].nome}" do cardápio?`))return;cat.splice(i,1);abrir=null;}
+  else if(a==='foto'){trocaIdx=i;$('trocaFoto').value='';$('trocaFoto').click();return;}
+  else return;
+  edRender();
+});
+function confirmar(t){return window.confirm(t);}
+$('edLista').addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.a)return;const i=+el.closest('.prod').dataset.i,p=cat[i],a=el.dataset.a;
+  if(a==='esg')p.esgotado=el.checked;
+  else if(a==='vis'){if(!el.checked&&cat.filter(x=>!x.oculto).length<=1){el.checked=true;barra('Deixe pelo menos um produto aparecendo',true);return;}p.oculto=!el.checked;}
+  else if(a==='cat'){p.cat=el.value;}
+  else if(a==='pro'){if(el.checked){abrir='pro'+i;edRender();const inp=document.querySelector(`.prod[data-i="${i}"] [data-a="promo"]`);inp&&inp.focus();return;}p.promo=null;abrir=null;}
+  else return;
+  edRender();
+});
+$('edLista').addEventListener('input',e=>{const el=e.target;const a=el.dataset&&el.dataset.a;if(!a)return;const i=+el.closest('.prod').dataset.i,p=cat[i];
+  if(a==='nome')p.nome=el.value;else if(a==='desc')p.desc=el.value;
+  else if(a==='preco'){const v=pnum(el.value);if(v>0)p.preco=Math.round(v*100)/100;}
+  else if(a==='promo'){const v=pnum(el.value);p.promo=v>0?Math.round(v*100)/100:null;if(p.promo!=null)abrir='pro'+i;}
+  barra();
+});
+$('edLista').addEventListener('focusout',e=>{const a=e.target.dataset&&e.target.dataset.a;if(['nome','preco','promo'].includes(a))setTimeout(()=>{if(!document.activeElement||!document.activeElement.dataset||!document.activeElement.dataset.a)edRender();},120);});
+function validar(){
+  for(const p of cat){
+    if(!p.nome.trim())return 'Todo produto precisa de nome.';
+    if(!(p.preco>0))return `Confira o preço de ${p.nome}.`;
+    if(p.promo!=null&&!(p.promo<p.preco))return `A promoção de ${p.nome} precisa ser menor que ${BRL(p.preco)}.`;
+  }
+  return '';
+}
+$('salvar').onclick=async()=>{
+  const erro=validar();if(erro){barra(erro,true);return;}
+  $('salvar').disabled=true;$('saveMsg').textContent='Salvando…';
+  try{const r=await fetch('/api/cardapio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sabores:cat})});
+    if(r.status===401){location.href='/painel';return;}
+    const d=await r.json();if(!r.ok)throw new Error(d.erro||'Não foi possível salvar');
+    cat=d.sabores.map(p=>({...p}));catOrig=JSON.stringify(cat);abrir=null;edRender();barra('✓ Salvo! O cardápio já está atualizado.');
+    setTimeout(()=>{if(!sujo())$('saveBar').classList.remove('show');},3500);
+  }catch(e){barra(e.message||'Sem internet. Tente de novo.',true);$('salvar').disabled=false;}
+};
+$('desfazer').onclick=()=>{cat=JSON.parse(catOrig);abrir=null;edRender();};
+addEventListener('beforeunload',e=>{if(cat&&sujo()){e.preventDefault();e.returnValue='';}});
+
+/* fotos: reduz no próprio celular antes de enviar */
+function reduzFoto(file){return new Promise((ok,ruim)=>{const u=URL.createObjectURL(file);const im=new Image();
+  im.onload=()=>{const L=900,s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=Math.min(L,s);
+    const x=(im.width-s)/2,y=(im.height-s)/2;c.getContext('2d').drawImage(im,x,y,s,s,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85));};
+  im.onerror=()=>{URL.revokeObjectURL(u);ruim(new Error('Não consegui abrir essa foto. Tente outra.'));};im.src=u;});}
+async function enviaFoto(file){const data=await reduzFoto(file);
+  const r=await fetch('/api/foto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data})});
+  if(r.status===401){location.href='/painel';throw new Error('login');}
+  const d=await r.json();if(!r.ok)throw new Error(d.erro||'Não foi possível enviar a foto');return d.url;}
+$('trocaFoto').onchange=async e=>{const f=e.target.files[0];if(!f||trocaIdx<0)return;barra('Enviando foto…');
+  try{cat[trocaIdx].foto=await enviaFoto(f);edRender();barra('Foto trocada. Toque em Salvar para publicar.');}catch(err){barra(err.message,true);}};
+/* novo produto */
+let nFotoUrl=null;
+$('novoBtn').onclick=()=>{['nNome','nDesc','nPreco'].forEach(id=>$(id).value='');$('nCatWrap').style.display=CATS.length?'':'none';if(CATS.length)$('nCat').innerHTML=CATS.map(c=>`<option value="${esc(c.id)}">${esc(c.emoji||'')} ${esc(c.nome)}</option>`).join('');nFotoUrl=null;$('nPv').style.backgroundImage='';$('nPv').textContent='📷';$('nErr').textContent='';$('novo').classList.add('show');setTimeout(()=>{if(!$('novo').contains(document.activeElement))$('nNome').focus();},50);};
+$('nCancel').onclick=()=>$('novo').classList.remove('show');
+$('novo').onclick=e=>{if(e.target===$('novo'))$('novo').classList.remove('show');};
+$('nFotoBtn').onclick=()=>{$('nFoto').value='';$('nFoto').click();};
+$('nFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('nErr').textContent='';$('nFotoBtn').disabled=true;$('nFotoBtn').textContent='Enviando…';
+  try{nFotoUrl=await enviaFoto(f);$('nPv').style.backgroundImage=`url('${nFotoUrl}')`;$('nPv').textContent='';}catch(err){$('nErr').textContent=err.message;}
+  $('nFotoBtn').disabled=false;$('nFotoBtn').textContent='Trocar foto';};
+function slug(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)||'produto';}
+$('nOk').onclick=()=>{const nome=$('nNome').value.trim(),preco=pnum($('nPreco').value);
+  if(!nome){$('nErr').textContent='Coloque o nome do produto.';return;}
+  if(!(preco>0)){$('nErr').textContent='Coloque o preço, por exemplo 19,90.';return;}
+  let id=slug(nome),k=2;while(cat.some(p=>p.id===id))id=slug(nome).slice(0,21)+'-'+(k++);
+  cat.unshift({id,cat:CATS.length?$('nCat').value:undefined,nome,desc:$('nDesc').value.trim(),preco:Math.round(preco*100)/100,promo:null,esgotado:false,oculto:false,modelo:null,foto:nFotoUrl});
+  $('novo').classList.remove('show');abrir=null;edRender();barra(CATS.length?'Produto adicionado no começo da categoria. Toque em Salvar para publicar.':'Produto adicionado no topo. Toque em Salvar para publicar.');window.scrollTo({top:0,behavior:'smooth'});};
+/* abas */
+function aba(t){document.body.classList.toggle('modo-ed',t==='ed');document.body.classList.toggle('modo-lj',t==='lj');document.querySelector('header').classList.toggle('ed',t!=='num');
+  [...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='ed'&&!cat)edLoad();if(t==='lj'&&!lcfg)ljLoad();
+  $('saveBar').classList.toggle('show',t==='ed'&&!!cat&&sujo());
+  history.replaceState(null,'',t==='ed'?'#cardapio':t==='lj'?'#loja':location.pathname);}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.t);};
+if(location.hash==='#cardapio')aba('ed');else if(location.hash==='#loja')aba('lj');
+
+/* ================= Loja (aberta/fechada e frete) ================= */
+let lcfg=null,origem=null;
+function fxLinha(f){return `<div class="fx"><span>Até</span><input data-k="ate" inputmode="decimal" value="${f.ate!=null?String(f.ate).replace('.',','):''}"><span>km →  R$</span><input data-k="valor" inputmode="decimal" value="${f.valor!=null?vstr(f.valor):''}"><button aria-label="Remover">✕</button></div>`;}
+function ljRender(){const c=lcfg,f=c.frete;
+  $('ljAberta').checked=c.aberta;$('ljAviso').value=c.aviso||'';ljEstado();
+  $('frAtivo').checked=f.ativo;$('frCampos').style.display=f.ativo?'block':'none';
+  origem=f.origem;mostraOrigem();
+  $('fxLista').innerHTML=(f.faixas.length?f.faixas:[{ate:null,valor:null}]).map(fxLinha).join('');
+  $('frMax').value=f.max_km!=null?String(f.max_km).replace('.',','):'';$('frGratis').value=f.gratis_acima!=null?vstr(f.gratis_acima):'';
+  $('frGoogle').innerHTML=c.google?'✓ Usando o Google Maps (rota de carro e mapa com alfinete no cardápio).':'Sem a chave do Google: o frete funciona com mapa gratuito (mais lento) e o cardápio não mostra o mapa com alfinete.';}
+function ljEstado(){const a=$('ljAberta').checked;$('ljEst').textContent=a?'● Recebendo pedidos':'● Pedidos pausados';$('ljEst').className='est '+(a?'on':'off');}
+function mostraOrigem(){const b=$('oAchado');if(!origem){b.style.display='none';return;}b.style.display='block';
+  b.innerHTML=`✓ Saída da entrega: <b>${esc(origem.texto||'ponto no mapa')}</b><br><a href="https://www.google.com/maps/search/?api=1&query=${origem.lat},${origem.lng}" target="_blank" rel="noopener">Conferir no Google Maps ↗</a>`;}
+async function ljLoad(){try{const r=await fetch('/api/loja?completo=1',{cache:'no-store'});if(r.status===401){location.href='/painel';return;}lcfg=await r.json();ljRender();}
+  catch(e){$('ljMsg').textContent='Não foi possível carregar. Verifique a internet.';$('ljMsg').className='ljmsg err';}}
+$('ljAberta').onchange=ljEstado;
+$('frAtivo').onchange=()=>{$('frCampos').style.display=$('frAtivo').checked?'block':'none';};
+$('fxMais').onclick=()=>{$('fxLista').insertAdjacentHTML('beforeend',fxLinha({ate:null,valor:null}));};
+$('fxLista').onclick=e=>{if(e.target.tagName==='BUTTON'){e.target.closest('.fx').remove();}};
+$('oCep').addEventListener('input',async e=>{let v=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;if(v.length!==8)return;
+  try{const d=await (await fetch('/api/cep?cep='+v)).json();if(d.erro)return;$('oRua').value=d.rua||'';$('oBairro').value=d.bairro||'';$('oCidade').value=d.cidade||'';$('oCidade').dataset.uf=d.uf||'';$('oNum').focus();}catch(err){}});
+$('oAchar').onclick=async()=>{const corpo={rua:$('oRua').value.trim(),numero:$('oNum').value.trim(),bairro:$('oBairro').value.trim(),cidade:$('oCidade').value.trim(),uf:$('oCidade').dataset.uf||'',cep:$('oCep').value};
+  if(!corpo.rua||!corpo.cidade){$('ljMsg').textContent='Digite o CEP (ou a rua e a cidade) e o número.';$('ljMsg').className='ljmsg err';return;}
+  $('oAchar').disabled=true;$('oAchar').textContent='Procurando…';
+  try{const d=await (await fetch('/api/loja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({geocodificar:corpo})})).json();
+    if(d.erro){$('ljMsg').textContent=d.erro;$('ljMsg').className='ljmsg err';}
+    else{origem={lat:d.lat,lng:d.lng,texto:d.texto};mostraOrigem();$('ljMsg').textContent=d.preciso?'Endereço encontrado. Confira no mapa e salve.':'Achei a rua, mas não o número exato. Confira no mapa antes de salvar.';$('ljMsg').className='ljmsg '+(d.preciso?'ok':'err');}}
+  catch(e){$('ljMsg').textContent='Sem internet. Tente de novo.';$('ljMsg').className='ljmsg err';}
+  $('oAchar').disabled=false;$('oAchar').textContent='📍 Encontrar no mapa';};
+$('ljSalvar').onclick=async()=>{
+  const faixas=[...$('fxLista').querySelectorAll('.fx')].map(r=>({ate:pnum(r.querySelector('[data-k=ate]').value),valor:pnum(r.querySelector('[data-k=valor]').value)})).filter(f=>!(isNaN(f.ate)&&isNaN(f.valor)));
+  if(faixas.some(f=>!(f.ate>0)||isNaN(f.valor))){$('ljMsg').textContent='Confira a tabela de frete: cada faixa precisa de km e valor.';$('ljMsg').className='ljmsg err';return;}
+  const corpo={aberta:$('ljAberta').checked,aviso:$('ljAviso').value.trim(),frete:{ativo:$('frAtivo').checked,origem,faixas,max_km:pnum($('frMax').value)||null,gratis_acima:pnum($('frGratis').value)||null}};
+  $('ljSalvar').disabled=true;$('ljMsg').textContent='Salvando…';$('ljMsg').className='ljmsg';
+  try{const r=await fetch('/api/loja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});if(r.status===401){location.href='/painel';return;}
+    const d=await r.json();if(!r.ok)throw new Error(d.erro||'Não foi possível salvar');
+    lcfg={...lcfg,...d};ljRender();$('ljMsg').textContent='✓ Salvo! O cardápio já está atualizado.';$('ljMsg').className='ljmsg ok';}
+  catch(e){$('ljMsg').textContent=e.message;$('ljMsg').className='ljmsg err';}
+  $('ljSalvar').disabled=false;};
+
+/* instalar como app */
+(()=>{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),and=/Android/.test(ua);
+  const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  let fechado=false;try{fechado=localStorage.getItem('mz_inst')==='x';}catch(e){}
+  if(app||fechado||!(ios||and))return;
+  const box=$('inst'),txt=$('instTxt'),btn=$('instBtn');let ev=null;
+  txt.innerHTML=ios?'No Safari, toque em <b style="display:inline">Compartilhar</b> (quadrado com seta) e depois em <b style="display:inline">Adicionar à Tela de Início</b>.':'No Chrome, toque nos <b style="display:inline">3 pontinhos</b> e depois em <b style="display:inline">Adicionar à tela inicial</b>.';
+  box.classList.add('show');
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.style.display='block';txt.textContent='Abre como um aplicativo, direto do celular.';});
+  btn.onclick=async()=>{if(!ev)return;ev.prompt();const r=await ev.userChoice;if(r.outcome==='accepted')box.classList.remove('show');};
+  addEventListener('appinstalled',()=>box.classList.remove('show'));
+  $('instX').onclick=()=>{box.classList.remove('show');try{localStorage.setItem('mz_inst','x');}catch(e){}};
+})();
+</script>
+</body>
+</html>
